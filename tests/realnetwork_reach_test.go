@@ -3,6 +3,7 @@ package zito_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"sort"
@@ -31,9 +32,20 @@ import (
 // clients the server proposed could be reached. It logs no address.
 type dialCount struct {
 	ok, failed atomic.Int64
-	codes      sync.Map     // the codes of the messages the server sent, and how many of each
+	codes      sync.Map // the codes of the messages the server sent, and how many of each
+	start      time.Time
+	evmu       sync.Mutex
+	events     []string     // what happened to parents, with the second it happened at
 	candidates atomic.Int64 // the candidate parents the server named
 	lastErr    atomic.Value // the text of the last error, without the address
+}
+
+func (d *dialCount) event(format string, a ...any) {
+	d.evmu.Lock()
+	defer d.evmu.Unlock()
+	if len(d.events) < 60 {
+		d.events = append(d.events, fmt.Sprintf("+%.0f s: ", time.Since(d.start).Seconds())+fmt.Sprintf(format, a...))
+	}
 }
 
 func (d *dialCount) dial(ctx context.Context, addr string) (net.Conn, error) {
@@ -41,7 +53,9 @@ func (d *dialCount) dial(ctx context.Context, addr string) (net.Conn, error) {
 	conn, err := nd.DialContext(ctx, "tcp", addr)
 	if addr != zito.DefaultServer {
 		if err != nil {
-			d.failed.Add(1)
+			if d.failed.Add(1) <= 12 {
+				d.event("a dial to another user failed")
+			}
 			var ne *net.OpError
 			if errors.As(err, &ne) {
 				d.lastErr.Store(ne.Op + ": " + ne.Err.Error())
@@ -60,6 +74,29 @@ type codeTee struct {
 	net.Conn
 	d   *dialCount
 	buf []byte
+}
+
+func (c *codeTee) Write(p []byte) (int, error) {
+	if len(p) >= 12 && p[4] == proto.CodeConnectToPeer && p[5] == 0 && p[6] == 0 && p[7] == 0 {
+		if _, rest := readReqStr(p[12:]); rest != nil {
+			if kind, _ := readReqStr(rest); kind != "" {
+				c.d.event("this client asked the server to have a user connect, of type %s", kind)
+			}
+		}
+	}
+	return c.Conn.Write(p)
+}
+
+// readReqStr reads a string of a message of the server: a length of four bytes, then the bytes. It gives back what follows, or nil.
+func readReqStr(b []byte) (string, []byte) {
+	if len(b) < 4 {
+		return "", nil
+	}
+	n := int(b[0]) | int(b[1])<<8 | int(b[2])<<16 | int(b[3])<<24
+	if n < 0 || len(b) < 4+n {
+		return "", nil
+	}
+	return string(b[4 : 4+n]), b[4+n:]
 }
 
 func (c *codeTee) Read(p []byte) (int, error) {
@@ -81,6 +118,7 @@ func (c *codeTee) Read(p []byte) (int, error) {
 			if code == proto.CodePossibleParents {
 				if ps, perr := proto.ParsePossibleParents(payload); perr == nil {
 					c.d.candidates.Add(int64(len(ps)))
+					c.d.event("the server named %d candidate parents", len(ps))
 				}
 			}
 		}
@@ -115,7 +153,7 @@ func TestReachabilityOnTheRealSoulseekNetwork(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 9*time.Minute)
 	defer cancel()
-	var dials dialCount
+	dials := dialCount{start: time.Now()}
 	s, err := zito.Open(ctx, zito.Config{Dial: dials.dial,
 		Username: user, Password: pass, Listen: ":2234", ObfuscatedListen: ":2235", Obfuscated: os.Getenv("ZITO_TEST_SOULSEEK_NOOBF") != "1",
 		MapPort: &zito.PortMap{UPnP: true, Gateway: os.Getenv("ZITO_TEST_SOULSEEK_GATEWAY"), Lease: 10 * time.Minute, Name: "zito test"},
@@ -227,6 +265,9 @@ func TestReachabilityOnTheRealSoulseekNetwork(t *testing.T) {
 		}
 	}
 	st := s.Stats()
+	for _, e := range dials.events {
+		t.Log(e)
+	}
 	t.Logf("at the end: %d connections to other users made and %d failed; the server sent these codes (code x count): %s; candidate parents named: %d", dials.ok.Load(), dials.failed.Load(), dials.seen(), dials.candidates.Load())
 	t.Logf("R36 shown: the router forwarded %d port(s) for this client", n)
 	if st.Children > 0 {
