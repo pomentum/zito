@@ -45,9 +45,8 @@ func (c *serverConns) cutLast() {
 
 // A run on the real Soulseek network, for the owner, of Keep (FEAT-0001 R34) and of the ping (R33) with one account: the session pings every
 // 2 s for 20 s and stays open, then the connection to the server is cut as a network that fails would cut it, and Keep logs in again after
-// the wait it was given. The account logs in twice, so the server's wait between two logins of one address can show: the test says so when
-// that is what happened. Then the account logs in a second time while Keep holds a session, which puts that session out: the server says the
-// account logged in somewhere else, and Keep must stop and not log in again (R34). It runs only when the owner asks, with ZITO_TEST_SOULSEEK_KEEP=1, and it makes no account.
+// the wait it was given. The server's wait between two logins of one address can show: the test says so when that is what happened. Then the account logs in a third time while Keep holds its second session, which puts that session out: the server says
+// the account logged in somewhere else, and Keep must stop and not log in again (R34). Three logins in all. It runs only when the owner asks, with ZITO_TEST_SOULSEEK_KEEP=1, and it makes no account.
 func TestKeepOnTheRealSoulseekNetwork(t *testing.T) {
 	user, pass := os.Getenv("ZITO_TEST_SOULSEEK_USER"), os.Getenv("ZITO_TEST_SOULSEEK_PASSWORD")
 	if user == "" || pass == "" || os.Getenv("ZITO_TEST_SOULSEEK_KEEP") != "1" {
@@ -89,46 +88,32 @@ func TestKeepOnTheRealSoulseekNetwork(t *testing.T) {
 		if _, err := s.UserStatus(ctx, user); err != nil {
 			t.Errorf("the second session does not answer: %v", err)
 		}
+		time.Sleep(10 * time.Second) // a wait before a check that nothing happened: Keep makes no third connection by itself
 	case <-time.After(90 * time.Second):
 		t.Fatalf("Keep did not open a second session in 90 s (%d connections to the server were made)", conns.count())
 	}
-	cancel()
-	if err := <-done; err == nil {
-		t.Error("Keep returned no error after its context ended")
-	}
 
-	// R34: a login of the same account somewhere else puts Keep's session out, and Keep does not log in again
-	ctx2, cancel2 := context.WithTimeout(context.Background(), 3*time.Minute)
-	defer cancel2()
-	var conns2 serverConns
-	opened2 := make(chan *zito.Session, 4)
-	done2 := make(chan error, 1)
-	cfg := zito.Config{Username: user, Password: pass, Dial: conns2.dial, RetryMin: 5 * time.Second, RetryMax: 10 * time.Second, LoginWait: 40 * time.Second}
-	go func() { done2 <- zito.Keep(ctx2, cfg, func(s *zito.Session) { opened2 <- s }) }()
-	select {
-	case <-opened2:
-	case <-time.After(90 * time.Second):
-		t.Fatal("no session of the second Keep in 90 s")
-	}
-	t.Logf("a session of Keep is open, and the same account logs in a second time")
-	other, err := zito.Open(ctx2, zito.Config{Username: user, Password: pass, LoginWait: 40 * time.Second})
+	// R34: a login of the same account somewhere else puts the session that Keep holds out, and Keep does not log in again. The account logs
+	// in a third time here, so the run makes three logins in all and not four: it uses the session Keep opened a second time.
+	n := conns.count()
+	other, err := zito.Open(ctx, zito.Config{Username: user, Password: pass, LoginWait: 40 * time.Second})
 	if err != nil {
-		t.Fatalf("the second login of the account: %v", err)
+		t.Fatalf("the third login of the account: %v", err)
 	}
 	defer other.Close()
+	t.Logf("the same account logged in a third time while Keep held the second session")
 	select {
-	case err := <-done2:
+	case err := <-done:
 		if !errors.Is(err, zito.ErrRelogged) {
 			t.Errorf("Keep stopped with %v, and not with ErrRelogged", err)
 		} else {
 			t.Logf("Keep stopped with ErrRelogged: %v", err)
 		}
 	case <-time.After(90 * time.Second):
-		t.Fatalf("Keep did not stop in 90 s after the account logged in elsewhere (%d connections were made)", conns2.count())
+		t.Fatalf("Keep did not stop in 90 s after the account logged in elsewhere (%d connections were made)", conns.count())
 	}
-	n := conns2.count()
 	time.Sleep(15 * time.Second) // a wait before a check that nothing happened: Keep would have logged in again after its 5 s wait
-	if conns2.count() != n {
-		t.Errorf("Keep logged in again after ErrRelogged: %d connections, then %d", n, conns2.count())
+	if conns.count() != n {
+		t.Errorf("Keep logged in again after ErrRelogged: %d connections, then %d", n, conns.count())
 	}
 }
