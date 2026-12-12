@@ -297,3 +297,41 @@ func TestAnAnswerIsNeverDeliveredAfterTheSessionEnds(t *testing.T) {
 		t.Error("a closed session sent a search")
 	}
 }
+
+// FEAT-0001 R14: a parent that sends nothing is dropped after ParentIdle, and the server is told so that it proposes another.
+func TestAParentThatSendsNothingIsDroppedAndTheServerIsToldSoItProposesAnother(t *testing.T) {
+	srv := newServer(t, "pw")
+	s, err := zito.Open(context.Background(), zito.Config{Username: "acme-me", Password: "pw", Server: srv.addr(), Listen: "127.0.0.1:0", Sharing: &zito.Sharing{Index: demoIndex(t)}, ParentIdle: 400 * time.Millisecond, LoginWait: wait})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	c := <-srv.conn
+	srv.nextCode(t, proto.CodeHaveNoParent)
+	parent, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer parent.Close()
+	conns := make(chan net.Conn, 1)
+	go func() {
+		if pc, err := parent.Accept(); err == nil {
+			conns <- pc
+		}
+	}()
+	c.Write(pack(u32(102), u32(1), str("silent-parent"), ip(127, 0, 0, 1), u32(uint32(port(t, parent.Addr().String())))))
+	var pc net.Conn
+	select {
+	case pc = <-conns:
+	case <-time.After(wait):
+		t.Fatal("no connection to the parent")
+	}
+	defer pc.Close()
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 0 {
+		t.Fatalf("the server was not told of the parent: %x", m)
+	}
+	// the parent says nothing: it is dropped, and the server is told there is none
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 1 {
+		t.Fatalf("%x", m)
+	}
+	if s.Stats().HasParent {
+		t.Error("the silent parent was kept")
+	}
+}

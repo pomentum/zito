@@ -420,3 +420,35 @@ func TestAListWithMoreEntriesThanBytesIsRefusedAndOneThatIsTooLargeIsRefusedFirs
 		t.Error("a message of another code was read")
 	}
 }
+
+// FEAT-0001 R27: the server sends the list of privileged users by itself and does not answer a request for it, as the real server does: the
+// list it sent is given, and no request is made.
+func TestThePrivilegedUsersTheServerSentAtLoginAreGivenWithNoRequest(t *testing.T) {
+	s, srv, c := open(t, nil, "")
+	c.Write(pack(u32(proto.CodePrivilegedUsers), strs("acme-a", "acme-b")))
+	deadline := time.After(wait)
+	for got := false; !got; {
+		select {
+		case e := <-s.Events():
+			_, got = e.(zito.PrivilegedUsers)
+		case <-deadline:
+			t.Fatal("the pushed list was not delivered as an event")
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	users, err := s.PrivilegedUsers(ctx)
+	if err != nil || len(users) != 2 || users[0] != "acme-a" {
+		t.Fatalf("%v %v", users, err)
+	}
+	for {
+		select {
+		case m := <-srv.got:
+			if code, _ := proto.Code(m); code == proto.CodePrivilegedUsers {
+				t.Fatal("a request for the list was sent")
+			}
+		default:
+			return
+		}
+	}
+}

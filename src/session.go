@@ -37,6 +37,9 @@ type Config struct {
 	PingEvery time.Duration
 	// RetryMin and RetryMax bound the wait of Keep before it opens a session again: 5 seconds and 5 minutes when 0. The wait doubles each time.
 	RetryMin, RetryMax time.Duration
+	// ParentIdle is how long a parent in the distributed network may send nothing before it is dropped and the server is asked for another,
+	// 1 minute when 0. A live parent passes on many searches a second, so a silent one is a dead one.
+	ParentIdle time.Duration
 	// MapPort, if set, asks the router to forward the listen port to this client (NAT-PMP and UPnP). It needs Listen.
 	MapPort *PortMap
 }
@@ -73,19 +76,21 @@ type Session struct {
 	deliv chan struct{}
 	scans chan struct{}
 
-	mu         sync.Mutex
-	searches   map[uint32]chan proto.SearchResponse
-	waiters    map[waitKey][]chan any
-	awaited    map[uint32]chan handoff // connections a peer was asked to open, by the token it names
-	fileWait   map[uint32]chan handoff // file connections a download waits for, by transfer token
-	uploadWait map[uint32]*uploadReply
-	downloads  map[string]*download
-	up         uploadState
-	addrs      map[string][]chan proto.PeerAddress
-	pending    map[uint32][]byte // answers waiting for a peer to connect to us
-	excluded   []string
-	closed     bool
-	err        error
+	mu            sync.Mutex
+	searches      map[uint32]chan proto.SearchResponse
+	waiters       map[waitKey][]chan any
+	awaited       map[uint32]chan handoff // connections a peer was asked to open, by the token it names
+	fileWait      map[uint32]chan handoff // file connections a download waits for, by transfer token
+	uploadWait    map[uint32]*uploadReply
+	downloads     map[string]*download
+	up            uploadState
+	addrs         map[string][]chan proto.PeerAddress
+	pending       map[uint32][]byte // answers waiting for a peer to connect to us
+	excluded      []string
+	privileged    []string // the list the server pushed last, which it does at login
+	hasPrivileged bool
+	closed        bool
+	err           error
 
 	parent atomic.Bool
 	tree   tree
@@ -655,6 +660,10 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		return
 	}
 	defer s.parent.Store(false)
+	parentIdle := s.cfg.ParentIdle
+	if parentIdle <= 0 {
+		parentIdle = time.Minute
+	}
 	for _, p := range parents {
 		if p.Port <= 0 || p.Port > 65535 || !reachable(p.IP) {
 			continue
@@ -680,7 +689,7 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		s.parents.Add(1)
 		s.tree.setParent(conn)
 		for {
-			_ = conn.SetReadDeadline(time.Now().Add(peerIdle))
+			_ = conn.SetReadDeadline(time.Now().Add(parentIdle))
 			payload, err := proto.ReadFrame(conn)
 			if err != nil {
 				break

@@ -237,8 +237,16 @@ func (s *Session) Privileges(ctx context.Context) (time.Duration, error) {
 	return p.Remaining, err
 }
 
-// PrivilegedUsers asks for the users who have privileges.
+// PrivilegedUsers gives the users who have privileges. The server sends the list by itself at login and does not answer a request for it
+// (seen on the real server, 2026-12-12), so the list it last sent is given when there is one, and a request is made only when none came.
 func (s *Session) PrivilegedUsers(ctx context.Context) ([]string, error) {
+	s.mu.Lock()
+	if s.hasPrivileged {
+		out := append([]string(nil), s.privileged...)
+		s.mu.Unlock()
+		return out, nil
+	}
+	s.mu.Unlock()
 	p, err := call[PrivilegedUsers](ctx, s, proto.CodePrivilegedUsers, "", proto.PrivilegedUsersRequest())
 	return p.Users, err
 }

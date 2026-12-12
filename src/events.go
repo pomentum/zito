@@ -207,6 +207,10 @@ func (s *Session) dispatch(code uint32, payload []byte) {
 	switch e := v.(type) {
 	case WishlistInterval:
 		s.wishlist.Store(int64(e.Every))
+	case PrivilegedUsers:
+		s.mu.Lock()
+		s.privileged, s.hasPrivileged = append([]string(nil), e.Users...), true
+		s.mu.Unlock()
 	}
 	if s.reply(waitKey{code, key}, v) || !r.event {
 		return
