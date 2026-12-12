@@ -287,6 +287,46 @@ func TestSearchesFromAParentInTheDistributedNetworkAreAnsweredAndAChildIsNotTake
 	}
 }
 
+// FEAT-0001 R14, BUG-0004: a candidate parent that cannot be dialled is asked, through the server, to connect to this client, and then it is the
+// parent: the searches that come down from it are answered.
+func TestACandidateParentThatCannotBeDialledIsAskedThroughTheServerToConnect(t *testing.T) {
+	s, srv, c := open(t, &zito.Sharing{Index: demoIndex(t)}, "127.0.0.1:0")
+	srv.nextCode(t, proto.CodeHaveNoParent)
+	dead, _ := net.Listen("tcp", "127.0.0.1:0")
+	deadPort := port(t, dead.Addr().String())
+	dead.Close()
+	c.Write(pack(u32(102), u32(1), str("shy-parent"), ip(127, 0, 0, 1), u32(uint32(deadPort))))
+	req := srv.nextCode(t, proto.CodeConnectToPeer)
+	token := req[4:8]
+	if u, rest := readStr(req[8:]); u != "shy-parent" {
+		t.Fatalf("%q", u)
+	} else if k, _ := readStr(rest); k != "D" {
+		t.Fatalf("%q", k)
+	}
+	// the candidate connects to this client with the token, and is its parent from then on
+	pc, err := net.Dial("tcp", s.Addr())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close()
+	pc.Write(append([]byte{5, 0, 0, 0, 0}, token...))
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 0 {
+		t.Fatalf("the server was not told of the parent: %x", m)
+	}
+	user := newUser(t)
+	body := append([]byte{3}, append(u32(0), append(str("far-user"), append(u32(32), str("loop")...)...)...)...)
+	pc.Write(append(u32(uint32(len(body))), body...))
+	answerLookup(t, srv, c, "far-user", user.ln.Addr())
+	user.next(t)
+	r, _ := proto.ParseSearchResponse(user.next(t))
+	if r.Token != 32 || len(r.Files) != 1 {
+		t.Errorf("%+v", r)
+	}
+	if !s.Stats().HasParent {
+		t.Error("the connection of the candidate was not kept as the parent")
+	}
+}
+
 // FEAT-0001 R10.
 func TestAnAnswerIsNeverDeliveredAfterTheSessionEnds(t *testing.T) {
 	s, srv, c := open(t, &zito.Sharing{Index: demoIndex(t)}, "127.0.0.1:0")

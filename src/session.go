@@ -711,6 +711,7 @@ func (s *Session) tryParents(parents []proto.Parent) {
 	if parentIdle <= 0 {
 		parentIdle = time.Minute
 	}
+	indirect := maxIndirectParents
 	for _, p := range parents {
 		if p.Port <= 0 || p.Port > 65535 || !reachable(p.IP) {
 			continue
@@ -719,17 +720,8 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		if !ok {
 			return
 		}
-		ctx, cancel := context.WithTimeout(s.ctx, dialWait)
-		conn, err := s.cfg.Dial(ctx, net.JoinHostPort(p.IP.String(), strconv.Itoa(p.Port)))
-		cancel()
+		conn, release, err := s.reachParent(p, free, &indirect)
 		if err != nil {
-			free()
-			continue
-		}
-		release := s.attach(conn, free)
-		_ = conn.SetWriteDeadline(time.Now().Add(dialWait))
-		if _, err := conn.Write(proto.PeerInit(s.cfg.Username, "D")); err != nil {
-			release()
 			continue
 		}
 		_ = s.write(proto.HaveNoParent(false))
@@ -749,6 +741,57 @@ func (s *Session) tryParents(parents []proto.Parent) {
 			_ = s.write(proto.HaveNoParent(true))
 		}
 		return
+	}
+}
+
+// maxIndirectParents is how many clients of one list of candidate parents are asked, through the server, to connect to this client after
+// the direct connection to them failed. Each asks for up to indirectWait, and the list can hold 100.
+const maxIndirectParents = 3
+
+// reachParent opens a connection to a candidate parent and says who this client is. It dials the address the server gave. When that fails,
+// and this client listens, it asks the server to have the candidate connect, as it does for any peer it cannot dial, for as many
+// candidates as *indirect says. On an error it has given the slot back; on success release gives it back.
+func (s *Session) reachParent(p proto.Parent, free func(), indirect *int) (net.Conn, func(), error) {
+	ctx, cancel := context.WithTimeout(s.ctx, dialWait)
+	conn, err := s.cfg.Dial(ctx, net.JoinHostPort(p.IP.String(), strconv.Itoa(p.Port)))
+	cancel()
+	if err == nil {
+		release := s.attach(conn, free)
+		_ = conn.SetWriteDeadline(time.Now().Add(dialWait))
+		if _, err := conn.Write(proto.PeerInit(s.cfg.Username, "D")); err != nil {
+			release()
+			return nil, nil, err
+		}
+		return conn, release, nil
+	}
+	if s.ln == nil || *indirect <= 0 || p.Username == "" {
+		free()
+		return nil, nil, err
+	}
+	*indirect--
+	token, terr := newToken()
+	if terr != nil {
+		free()
+		return nil, nil, terr
+	}
+	ch, forget := s.expect(token)
+	defer forget()
+	if werr := s.write(proto.ConnectToPeerRequest(token, p.Username, "D")); werr != nil {
+		free()
+		return nil, nil, werr
+	}
+	timer := time.NewTimer(indirectWait)
+	defer timer.Stop()
+	select {
+	case h := <-ch:
+		plainAfterInit(h.conn, "D")
+		return h.conn, func() { h.release(); free() }, nil
+	case <-timer.C:
+		free()
+		return nil, nil, errors.New("the candidate parent did not connect when the server asked")
+	case <-s.ctx.Done():
+		free()
+		return nil, nil, errEnded
 	}
 }
 
