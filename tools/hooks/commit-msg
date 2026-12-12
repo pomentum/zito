@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// commit-msg: git runs this with the file of the message being written. It holds the message to the checks CI holds it to
+// (`node tools/hygiene.mjs commits`), so a bad one is refused while it can still be changed: the repository never rebases
+// (docs/guide/git.md). A rule an accepted override names is skipped. Turn the hooks on with `node tools/install-hooks.mjs`.
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
+
+const tool = path.join(__dirname, "..", "hygiene.mjs");
+const result = spawnSync(process.execPath, [tool, "message", path.resolve(process.argv[2])], { stdio: "inherit" });
+if (result.status !== 0) console.error("commit-msg: the commit was not made. Change the message, then commit again.");
+process.exit(result.status ?? 1);

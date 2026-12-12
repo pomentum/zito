@@ -1,0 +1,32 @@
+version = 1
+
+# Where the licence of every file of this repository is stated: the REUSE specification (reuse.software), on SPDX identifiers.
+# docs/guide/rules.md, Licensing, holds the rules; `node tools/licence.mjs check` checks them and `node tools/licence.mjs summary`
+# shows which licence covers which area. The text of each licence in use is in LICENSES/<id>.txt, and LICENSE at the root is the
+# text of the main one.
+#
+# Read the tables in order: when two match a file, the last one applies. So the default comes first, and a different licence for an
+# area comes after it. `*` matches within a folder, `**` matches across folders.
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Pomentum"
+SPDX-License-Identifier = "MIT"
+
+# To license an area of the project's own work differently, write an ADR first (rule lic.area-adr), add the licence's text to
+# LICENSES/ (`reuse download CC-BY-4.0` fetches the official one), then add a table after the default:
+#
+# [[annotations]]
+# path = "docs/**"
+# SPDX-FileCopyrightText = "2026 Pomentum"
+# SPDX-License-Identifier = "CC-BY-4.0"
+#
+# Third-party code keeps its own licence and holder (rule lic.third-party), and a row in THIRD_PARTY_NOTICES.md:
+#
+# [[annotations]]
+# path = "vendor/some-lib/**"
+# SPDX-FileCopyrightText = "2020 The some-lib authors"
+# SPDX-License-Identifier = "MIT"
+#
+# A folder can hold a REUSE.toml of its own for its subtree. Its paths are relative to that folder. A file can also carry an
+# SPDX licence header, which wins over a table unless the table says `precedence = "override"`.

@@ -1,0 +1,5 @@
+# Made by tools/init.mjs: the template this repository started from.
+# To take a later rule in, read the template's commits since this one and copy the file by hand (the template's TEMPLATE.md,
+# section 'Keeping a repository in step with the template'). Never copy a record: those are this repository's.
+template-commit: 7662dd424fa7fa87ca5fd455ab2293d44c526e74
+initialised: 2026-12-11

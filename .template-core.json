@@ -1,0 +1,26 @@
+{
+  "version": "2c2cbfcb5523",
+  "files": {
+    "docs/adrs/template.md": "50d9327a4b91f21e126316962f28e7dde3b9a7dbdf2dc92650afffe38614551d",
+    "docs/bugs/template.md": "208f89948340ffa472aae04e39340602be0cc6c9fa21956c22d7a85154272e43",
+    "docs/features/template.md": "937ee7fcacc71d6b25749867164ccbfdaed65acefa40ad420ea66dd580404952",
+    "docs/guide/DEVELOPMENT.template.md": "9ee5e2d1c28162e6557806684748b680256100c9d7030f8399ec8fb6a22a69a4",
+    "docs/guide/git.md": "251e24bba33d7d215c18099634ba2c30dad3b80274922b898ca7c6fd9eabaa60",
+    "docs/guide/rules.md": "bab093e5b2d7e4a2c6ff9713f0eda8fffb3c50fe0108c6a80c34a98523f04a55",
+    "docs/guide/writing.md": "cc655da4c5c3dc5cfd75490286bb8e008567b0ef6e86ec146cb61d721f9da099",
+    "docs/research/template.md": "fa23a82cdee86777b2bd71796f8e93bafc6bb0da98641ca3442ae9c94d7dbddc",
+    "docs/trials/template.md": "0c3788a7b9327de7726557784a324bbc4b41e21525be845a12ed2171d36108fc",
+    "tools/README.md": "a97af6f0503b55e0a4e795cfb8a1152a1dfd06bc263ecef9bb2bb889aa5f821b",
+    "tools/check.mjs": "3003ed0fbfe7e25279edd399beab548bd5dcb4372da33d6c9f82032bf9f7988a",
+    "tools/core.mjs": "88b4f65c71b83dde148dfa1924b677ddb3482beabdfd64e91c4f19791d13b3a2",
+    "tools/hooks/commit-msg": "7a862d747f994944c46128326e5fbf9ee7ea28b88ccd80813b2d9ae159a54abb",
+    "tools/hooks/pre-rebase": "95b313eb1b393dc0def81a66f680adcb759f0ef49d3e6e9c189d61c71b3abf49",
+    "tools/hygiene.mjs": "b5165266c169d41506faeceb5c22779b9834a6ab85cc4a2105b42b840d422179",
+    "tools/install-hooks.mjs": "32534aaa30fbece348267d72495789b04e72980cc2a78b7836b619bf76a79452",
+    "tools/lib/frontmatter.mjs": "54d7a7f58f1f93f2f7c052e992cc5656898e0c4f6f4aa95fc29bc026d350151f",
+    "tools/lib/lib.mjs": "0ebbc8849f939e935be22b536e0e90a6934c585c2426974379544a2a4e0ad9d5",
+    "tools/lib/overrides.mjs": "beac003174b9fdc08376a26f6555b3148c7b44322f308fa6fb6fda30b7ef21f0",
+    "tools/licence.mjs": "11676668cd52b59b0acbf7a0b244a1b2845b22caebd4c0279854a562b9a11eb1",
+    "tools/records.mjs": "6fe38280888a5bceee8c0cb5e11bb3cf4d5b93fdff4464408a1bbe21400ff3f1"
+  }
+}

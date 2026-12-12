@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// pre-rebase: git runs this before every `git rebase`, and `git pull --rebase` too. It refuses them all, unless the repository has an
+// accepted override of the rule [git.no-rebase] (docs/guide/overrides.md). The rule: the repository never rebases and never edits
+// history interactively; it merges (docs/guide/git.md).
+// Turn the hooks on with `node tools/install-hooks.mjs`. Git skips this hook for `git rebase --no-verify`, so the rule is also the
+// owner's to hold: nobody runs that.
+(async () => {
+  try {
+    const path = require("node:path");
+    const { pathToFileURL } = require("node:url");
+    const root = path.join(__dirname, "..", "..");
+    const { overriddenRules } = await import(pathToFileURL(path.join(root, "tools", "lib", "overrides.mjs")).href);
+    if (overriddenRules(root).has("git.no-rebase")) process.exit(0);
+  } catch {
+    // an override that cannot be read is no override
+  }
+  console.error(
+    [
+      "git rebase is not allowed in this repository (docs/guide/git.md, rule git.no-rebase).",
+      "Bring a branch up to date by merging:  git fetch  then  git merge origin/main",
+      "Do not rebase, pull with --rebase or edit history interactively.",
+    ].join("\n"),
+  );
+  process.exit(1);
+})();

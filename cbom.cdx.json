@@ -1,0 +1,61 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:golang/github.com/pomentum/zito",
+      "name": "github.com/pomentum/zito",
+      "description": "A lightweight Go client library for the Soulseek peer-to-peer protocol",
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "supplier": { "name": "Pomentum", "url": ["https://pomentum.dev"] }
+    },
+    "properties": [
+      { "name": "zito:scope", "value": "zito's own calls to Go's crypto packages, one entry for each, kept equal to the source by tests/cbom_test.go. It lists no algorithm of a program that uses zito." },
+      { "name": "zito:transport", "value": "none. The Soulseek protocol is not encrypted: zito opens plain TCP connections to the server and to peers, and uses no TLS. What is sent, a login and searches included, can be read on the way." },
+      { "name": "zito:not-cryptography", "value": "compress/zlib compresses the answer to a search. It is not a cryptographic call and is not listed." }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-md5",
+      "name": "MD5",
+      "description": "The Soulseek login message carries the MD5 sum of the user name and the password joined, and a sum of the password alone is read and not checked. The protocol asks for it: it is not a choice of zito, and it protects nothing against an attacker who can read the connection.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": ["digest"],
+          "implementationPlatform": "generic"
+        },
+        "oid": "1.2.840.113549.2.5"
+      },
+      "evidence": { "occurrences": [{ "location": "src/proto/server.go" }] },
+      "properties": [
+        { "name": "zito:import", "value": "crypto/md5" },
+        { "name": "zito:purpose", "value": "the login message's sum (the protocol's own)" }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-rand",
+      "name": "Go crypto/rand",
+      "description": "The operating system's random generator. It makes the 4-byte token of a request that asks the server to have a peer connect, so that another user cannot guess the token and give an answer in its place.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": ["generate"],
+          "implementationPlatform": "generic"
+        }
+      },
+      "evidence": { "occurrences": [{ "location": "src/session.go" }] },
+      "properties": [
+        { "name": "zito:import", "value": "crypto/rand" },
+        { "name": "zito:purpose", "value": "the token of an indirect connection" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+# What anyone who uses zito may ask for (ADR-0004): how much of the code its tests run (coverage), what it is made of (an SBOM), which
+# cryptography it calls (a CBOM) and whether a known vulnerability reaches it. The files are artifacts of the run, kept 90 days; the owner
+# attaches them to a release by hand, since this workflow has no permission to edit one. The checks that stop a change are in
+# tools/project-checks.mjs and run in ci.yml: nothing here decides whether a change may merge, except the vulnerability scan.
+# The runners and the actions are pinned (an action by its commit, the release named beside it); move them on purpose.
+name: assurance
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.27.1"
+
+      # the tests are in tests/ and reach the code through the public packages, so the code is named by -coverpkg
+      - name: Tests, with coverage
+        run: |
+          mkdir -p coverage
+          go test -count=1 -coverpkg=github.com/pomentum/zito/src,github.com/pomentum/zito/src/proto,github.com/pomentum/zito/src/share -coverprofile=coverage/cover.out ./...
+
+      - name: Coverage report
+        if: always()
+        run: |
+          go tool cover -html=coverage/cover.out -o coverage/index.html
+          {
+            echo "## Coverage"
+            echo
+            echo "Statements of \`src/\` that the tests run, on Linux: **$(go tool cover -func=coverage/cover.out | awk '/^total:/ {print $NF}')**."
+            echo "The whole report, line by line, is the artifact \`coverage\` of this run. The tests run against stand-ins on the runner and never reach the Soulseek network."
+            echo
+            echo "| File | Statements | Covered |"
+            echo "|---|---:|---:|"
+            # a block appears once per test package: counted once, covered if any package covered it
+            awk 'NR > 1 { n[$1] = $2; if ($3 > 0) hit[$1] = 1 }
+              END { for (b in n) { split(b, a, ":"); k = split(a[1], p, "/"); f = p[k-1] "/" p[k]; s[f] += n[b]; if (b in hit) c[f] += n[b] }
+                    for (f in s) printf "| `%s` | %d | %.1f%% |\n", f, s[f], 100 * c[f] / s[f] }' coverage/cover.out | sort -t'|' -k4 -n
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Coverage artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 90
+          if-no-files-found: ignore
+
+  bom:
+    runs-on: ubuntu-24.04
+    steps:
+      # the whole history and the tags, so that the SBOM names the nearest tag
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.27.1"
+
+      # SBOM (CycloneDX 1.6) by tools/sbom.mjs, over `go list`; CBOM (CycloneDX 1.6) is cbom.cdx.json, kept equal to the code by a test.
+      # The step fails on a file that is empty or has no components, so a run never publishes a hollow one.
+      - name: SBOM and CBOM
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=""
+          if [ "${REF#refs/tags/}" != "$REF" ]; then version="${REF_NAME#v}"; fi
+          mkdir -p bom
+          if [ -n "$version" ]; then
+            node tools/sbom.mjs --version "$version" --out "bom/zito-$version.sbom.cdx.json"
+            cp cbom.cdx.json "bom/zito-$version.cbom.cdx.json"
+          else
+            node tools/sbom.mjs --out bom/zito.sbom.cdx.json
+            cp cbom.cdx.json bom/zito.cbom.cdx.json
+          fi
+          node -e '
+            const fs = require("node:fs");
+            for (const f of fs.readdirSync("bom")) {
+              const b = JSON.parse(fs.readFileSync("bom/" + f, "utf8"));
+              if (b.bomFormat !== "CycloneDX" || b.specVersion !== "1.6" || !(b.components && b.components.length)) {
+                console.error(f + " is not a CycloneDX 1.6 file with components"); process.exit(1);
+              }
+              console.log(f, b.components.length, "components");
+            }'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bom
+          path: bom/*
+          retention-days: 90
+          if-no-files-found: error
+
+  vulnerabilities:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.27.1"
+
+      # govulncheck, Go's own scanner of known vulnerabilities, pinned by version (go.sum of the Go tool chain checks the download). It reads
+      # the module and the Go release it builds with against the Go vulnerability database. zito has no other module, so what it can
+      # find is a flaw of the standard library of this Go release.
+      - name: Scan for known vulnerabilities
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          "$(go env GOPATH)/bin/govulncheck" ./...

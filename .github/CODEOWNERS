@@ -1,0 +1,10 @@
+# Who is asked to review a change. GitHub reads this file; turn on "Require review from Code Owners" in the branch protection of
+# `main`. The last matching rule wins. An owner is a user (@name) or a team (@org/team).
+
+# * @owner-or-team   (init had no --owners: set the code owners here)
+
+# Examples to turn on as the repository grows:
+# /docs/adrs/       @org/architecture
+# /.github/         @org/maintainers
+# /SECURITY.md      @org/maintainers
+# /tools/           @org/maintainers

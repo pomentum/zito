@@ -1,0 +1,23 @@
+# Every text file is LF, in the repository and in checkouts on any OS:
+# shell, compose and Dockerfiles run inside Linux containers, and generated
+# files are compared byte for byte in CI.
+* text=auto eol=lf
+
+# Windows PowerShell scripts keep CRLF.
+*.ps1 text eol=crlf
+
+# Binary files git must not touch.
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+
+# Lock files are reviewed as a whole, not line by line.
+package-lock.json -diff linguist-generated
+pnpm-lock.yaml -diff linguist-generated
+yarn.lock -diff linguist-generated
+poetry.lock -diff linguist-generated
+Cargo.lock -diff linguist-generated
+go.sum -diff linguist-generated

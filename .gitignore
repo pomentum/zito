@@ -1,0 +1,72 @@
+# Secrets and keys: none of these is ever committed (a secret that reached a commit is rotated, not deleted)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+!**/*.example.pem
+*_cred.json
+secrets/
+!secrets/*.example
+!secrets/.gitkeep
+deploy/secrets/*
+!deploy/secrets/*.example
+!deploy/secrets/.gitkeep
+
+# Local working material, never committed (docs/guide/rules.md, Local working material)
+docs/design/
+.dev/
+
+# Scratch and experiments
+scratch/
+tmp/
+.scratch/
+
+# Build output, coverage and caches (any stack: keep the lines your stack makes, delete the rest)
+build/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+*.tgz
+*.log
+
+# Node
+node_modules/
+.npm/
+.eslintcache
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Rust, JVM (a Go `vendor/` or a bundled dependency folder is committed on purpose, so it is not listed)
+target/
+*.class
+
+# Containers
+docker-compose.override.yml
+compose.override.yaml
+
+# Editor, OS and tools
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.stackdump
+.claude/settings.local.json
+.claude/worktrees/
