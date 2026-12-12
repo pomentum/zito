@@ -4,8 +4,6 @@
 
 A lightweight Go client library for the Soulseek peer-to-peer protocol.
 
-By [Pomentum](https://pomentum.dev).
-
 ## Status
 
 Early. The library logs in, searches, joins rooms, sends messages, browses users, shares an index of files, answers the searches of others and transfers files. Rooms, messages and transfers are shown against stand-ins on one machine, and not yet on the real network (the records say which). A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
