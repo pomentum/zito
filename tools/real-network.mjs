@@ -2,7 +2,7 @@
 // Runs the opt-in tests of the real Soulseek network, one after another, with the owner's accounts, and says what each did.
 //
 //   node tools/real-network.mjs                       the three tests, asking for the accounts
-//   node tools/real-network.mjs --only social,peer    some of them: social, share, obfuscated, peer, keep, talk, reach
+//   node tools/real-network.mjs --only social,peer    some of them: social, share, obfuscated, peer, keep, talk, reach, wishlist
 //   node tools/real-network.mjs --mapport             ask the router to forward the listen ports (UPnP) for the peer test
 //   node tools/real-network.mjs --mapport --gateway 192.168.1.1   and NAT-PMP at that router
 //   node tools/real-network.mjs --pause 120           seconds between two tests, 60 when not given
@@ -24,6 +24,7 @@ const TESTS = {
   share: { name: "TestSharingOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_SHARE", needs: 1, timeout: "5m", what: "sharing: joins the distributed network, 90 s" },
   obfuscated: { name: "TestObfuscatedConnectionsOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_OBFUSCATED", needs: 1, timeout: "6m", what: "obfuscation: one search, then user info from peers that announce an obfuscated port" },
   reach: { name: "TestReachabilityOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_REACH", needs: 1, timeout: "10m", what: "the router, children and the obfuscated port: asks the router to forward the port, then waits 5 minutes" },
+  wishlist: { name: "TestWishlistOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_WISHLIST", needs: 2, timeout: "22m", what: "two accounts: a wishlist search, which the server runs once in its interval (about 15 minutes)" },
   keep: { name: "TestKeepOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_KEEP", needs: 1, timeout: "5m", what: "keep-alive and Keep: pings for 20 s, then the connection is cut and Keep logs in again" },
   talk: { name: "TestTwoAccountsTalkOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_TALK", needs: 2, timeout: "9m", what: "two accounts: messages, a room, interests, searches of a user and a room, status, keep-alive" },
   peer: { name: "TestPeersOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_PEER", needs: 2, timeout: "6m", what: "two accounts: search, browse, user info, folder, download" },
