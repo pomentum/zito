@@ -13,37 +13,9 @@ What is built is in the [feature records](docs/features/README.md), what is next
 
 ## What it covers
 
-zito covers the search side of Soulseek: logging in, searching, answering the searches of others and sparing the network. It is not a
-full client. Read this list before you choose it.
-
-**Built**
-
-| Area | What zito does |
-|---|---|
-| Login | Logs in with the version number the server accepts. A refused account is a `zito.ErrLogin` with the server's reason. A second login of the same account ends the session with `zito.ErrRelogged`. |
-| Server messages | Sets the listen port, the status (online) and the count of shared folders and files. Reads the server's list of dropped search phrases. |
-| Search | Sends a search and delivers each answer, from a peer it dials or from a peer the server asked to connect to it. |
-| An answer | Files with name, size, extension and sound attributes (bit rate, length, variable bit rate, sample rate, bit depth), free slot, average speed, queue length and locked files. |
-| Sharing | Keeps an index of files by virtual path, never by a path of the machine, and answers the searches of others from it: at most 150 files an answer, 30 answers a minute and one answer to a user for the same words in a minute. |
-| Distributed network | Joins a parent, takes the searches it passes down and answers them. It takes no child. |
-| Sparing the network | `Pacer` spaces searches, `Searches` keeps what a search found and joins identical searches in flight, and `Query` writes words as the network reads them. |
-| Hostile input | Limits on the size of a message, a string, an answer, a number of files and the connections open at once. A frame is held only as far as it has arrived. |
-| Dependencies | The standard library only, with no cgo. A client that only searches opens no port. |
-
-**Not built**
-
-| Area | What is missing |
-|---|---|
-| Files | Download and upload, the transfer queue and a peer's place in it. A peer that asks for a shared file gets nothing. |
-| Browsing | A user's list of shared files, a folder's contents and a user's info. |
-| Rooms and messages | Chat rooms, private messages, and the room and user lists. |
-| Other searches | A search of one user's files, a search in a room, and wishlists. |
-| Social | Watching a user's status, recommendations, interests and privileges. |
-| Distributed network | Taking children and passing searches on to them. The other messages of the network (branch level, root and child depth) are not used. |
-| Connections | The obfuscated connection, a keep-alive to the server, a reconnect after the session ends, and a port opened by UPnP or NAT-PMP. A program waits on `Session.Done` and opens a new session itself. |
-
-The requirements behind the built rows are in [FEAT-0001](docs/features/FEAT-0001.md). No other Go library for Soulseek was compared
-feature by feature, so this page makes no comparison with one.
+The search side of Soulseek: logging in, searching, answering the searches of others and sparing the network. It is not a full client yet.
+[FEAT-0001](docs/features/FEAT-0001.md) lists, area by area, what is built and what is not, and [the priorities](docs/adrs/priorities.md)
+say what comes next. No other Go library for Soulseek was compared feature by feature, so this page makes no comparison with one.
 
 ## Use
 

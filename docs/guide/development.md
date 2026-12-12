@@ -33,7 +33,7 @@ repeat them.
 | `src/internal/forwards/` | The generator of the public packages | [ADR-0001](../adrs/ADR-0001.md) |
 | `tests/` | Every test but the examples, black-box (`package zito_test`) | |
 | `.github/` | CI (`workflows/ci.yml`, the checks; `workflows/assurance.yml`, coverage, SBOM, CBOM and the vulnerability scan; both pinned), the pull request template, the issue forms | [ADR-0004](../adrs/ADR-0004.md) |
-| `cbom.cdx.json`, `tools/sbom.mjs` | The bill of cryptography, kept by hand and held equal to the imports by a test, and the generator of the bill of materials | [ADR-0004](../adrs/ADR-0004.md) |
+| `tools/cbom.mjs`, `tools/sbom.mjs` | The makers of the bill of cryptography and the bill of materials. Neither file is kept in git: the checks and CI make them | [ADR-0004](../adrs/ADR-0004.md) |
 | `.template-version` | The template commit this repository started from, to take the template's later rules in | |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | The main licence (MIT), the text of every licence in use, and which licence covers which path (rules.md, Licensing) | |
 | `NOTICE`, `THIRD_PARTY_NOTICES.md` | The project notice, the licences of what the repository uses | |

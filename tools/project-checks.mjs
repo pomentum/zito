@@ -52,6 +52,8 @@ const GO_STEPS = [
   GITLEAKS,
   // the SBOM can be made: tools/sbom.mjs reads go list and writes CycloneDX (ADR-0004); CI keeps the file (workflows/assurance.yml)
   { name: "sbom", command: "node tools/sbom.mjs --out .dev/sbom/zito.cdx.json" },
+  // the CBOM can be made, and it names every crypto package the code imports and no other: tools/cbom.mjs fails otherwise (ADR-0004)
+  { name: "cbom", command: "node tools/cbom.mjs --out .dev/cbom/zito.cdx.json" },
   { name: "tests", command: "go test ./...", env: GO },
   { name: "vet", command: "go vet ./...", env: GO },
   // the library type-checks for the three systems it is used on (vet compiles it)

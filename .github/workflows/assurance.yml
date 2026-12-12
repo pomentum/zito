@@ -75,7 +75,7 @@ jobs:
         with:
           go-version: "1.27.1"
 
-      # SBOM (CycloneDX 1.6) by tools/sbom.mjs, over `go list`; CBOM (CycloneDX 1.6) is cbom.cdx.json, kept equal to the code by a test.
+      # SBOM (CycloneDX 1.6) by tools/sbom.mjs, over `go list`; CBOM (CycloneDX 1.6) by tools/cbom.mjs, over the imports of src/. Neither file is kept in git.
       # The step fails on a file that is empty or has no components, so a run never publishes a hollow one.
       - name: SBOM and CBOM
         env:
@@ -87,10 +87,10 @@ jobs:
           mkdir -p bom
           if [ -n "$version" ]; then
             node tools/sbom.mjs --version "$version" --out "bom/zito-$version.sbom.cdx.json"
-            cp cbom.cdx.json "bom/zito-$version.cbom.cdx.json"
+            node tools/cbom.mjs --version "$version" --out "bom/zito-$version.cbom.cdx.json"
           else
             node tools/sbom.mjs --out bom/zito.sbom.cdx.json
-            cp cbom.cdx.json bom/zito.cbom.cdx.json
+            node tools/cbom.mjs --out bom/zito.cbom.cdx.json
           fi
           node -e '
             const fs = require("node:fs");

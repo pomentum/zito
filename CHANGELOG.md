@@ -7,7 +7,7 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ### Added
 
-- Coverage, a CycloneDX SBOM and CBOM, a vulnerability scan and a secrets scan in CI (`assurance.yml`, `tools/sbom.mjs`, `cbom.cdx.json`; FEAT-0001 R21, ADR-0004).
+- Coverage, a CycloneDX SBOM and CBOM, a vulnerability scan and a secrets scan in CI (`assurance.yml`, `tools/sbom.mjs`, `tools/cbom.mjs`; both files are made, not kept in git; FEAT-0001 R21, ADR-0004).
 - The repository, from the template.
 - The library, taken from the program it was written in: the protocol (`proto`), the client (`zito`) with the pacer and the search keeper, and the index of shared files (`share`), with their tests (FEAT-0001, ADR-0001, ADR-0002, ADR-0003).
 
