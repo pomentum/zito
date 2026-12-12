@@ -12,6 +12,7 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 - Children in the distributed network: `Sharing.Children` and `Sharing.UploadSpeed` let a client take children under the server's speed rule, tell each its branch level and root, and pass on the searches it gets (FEAT-0001 R32, ADR-0005 part D).
 - `Keep` opens a session again after one ends, with a growing wait (`Config.RetryMin`, `RetryMax`), and not after a refused login or a login from elsewhere. The session pings the server every `Config.PingEvery` and turns on TCP keep-alive (FEAT-0001 R33 and R34, ADR-0005 part D).
 - `Config.MapPort` asks the router to forward the listen port by NAT-PMP (the program gives the gateway) and UPnP, renews it, tells the server the port the router gave and removes it on `Close`; the events `PortMapped` and `PortMapFailed` say what happened (FEAT-0001 R36, ADR-0005 part D). UPnP uses a small HTTP client of its own and not `net/http`, which govulncheck found flaws in.
+- `node tools/real-network.mjs` runs the tests of the real network with the owner's accounts, without keeping a password.
 - A parent in the distributed network that sends nothing for `Config.ParentIdle` (1 minute) is dropped and the server is asked for another. Before, a silent parent was kept for two minutes (FEAT-0001 R14).
 - `PrivilegedUsers` gives the list the server sends at login, since the real server does not answer a request for it (FEAT-0001 R27).
 - Opt-in tests of two accounts against each other on the real network (`tests/realnetwork_peer_test.go`).

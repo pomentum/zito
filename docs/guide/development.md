@@ -33,6 +33,7 @@ repeat them.
 | `src/internal/forwards/` | The generator of the public packages | [ADR-0001](../adrs/ADR-0001.md) |
 | `tests/` | Every test but the examples, black-box (`package zito_test`) | |
 | `.github/` | CI (`workflows/ci.yml`, the checks; `workflows/assurance.yml`, coverage, SBOM, CBOM and the vulnerability scan; both pinned), the pull request template, the issue forms | [ADR-0004](../adrs/ADR-0004.md) |
+| `tools/real-network.mjs` | Runs the opt-in tests of the real Soulseek network with the owner's accounts: `node tools/real-network.mjs` (see its top comment). No account is made and no password is kept | [FEAT-0001](../features/FEAT-0001.md) |
 | `tools/cbom.mjs`, `tools/sbom.mjs` | The makers of the bill of cryptography and the bill of materials. Neither file is kept in git: the checks and CI make them | [ADR-0004](../adrs/ADR-0004.md) |
 | `.template-version` | The template commit this repository started from, to take the template's later rules in | |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | The main licence (MIT), the text of every licence in use, and which licence covers which path (rules.md, Licensing) | |
