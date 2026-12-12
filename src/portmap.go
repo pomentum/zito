@@ -8,9 +8,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
-	"io"
 	"net"
-	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -243,7 +241,6 @@ type upnp struct {
 	local   string // this machine's address, as the router sees it
 	ext     int
 	forever bool // the router takes no lease: the mapping is asked with 0
-	http    http.Client
 }
 
 func (u *upnp) protocol() string { return "UPnP" }
@@ -301,11 +298,11 @@ func (u *upnp) discover(ctx context.Context) error {
 			}
 			return errors.New("no router answered the search")
 		}
-		resp, err := http.ReadResponse(bufio.NewReader(bytes.NewReader(buf[:n])), nil)
-		if err != nil {
+		resp, err := readHead(bufio.NewReader(bytes.NewReader(buf[:n])))
+		if err != nil || resp.Status != 200 {
 			continue
 		}
-		loc, err := url.Parse(resp.Header.Get("Location"))
+		loc, err := url.Parse(resp.Header["location"])
 		if err != nil || loc.Scheme != "http" || loc.Hostname() != from.(*net.UDPAddr).IP.String() {
 			continue
 		}
@@ -316,17 +313,14 @@ func (u *upnp) discover(ctx context.Context) error {
 }
 
 func (u *upnp) read(ctx context.Context, loc *url.URL) error {
-	u.http.Timeout = 5 * time.Second
-	req, _ := http.NewRequestWithContext(ctx, "GET", loc.String(), nil)
-	resp, err := u.http.Do(req)
+	resp, err := lanDo(ctx, "GET", loc.String(), nil, nil, descLimit)
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
 	var root struct {
 		Device upnpDevice `xml:"device"`
 	}
-	if err := xml.NewDecoder(io.LimitReader(resp.Body, descLimit)).Decode(&root); err != nil {
+	if err := xml.NewDecoder(bytes.NewReader(resp.Body)).Decode(&root); err != nil {
 		return err
 	}
 	svc, ok := root.Device.find()
@@ -364,22 +358,12 @@ func (u *upnp) soap(ctx context.Context, action string, args ...[2]string) (map[
 		b.WriteString("</" + a[0] + ">")
 	}
 	fmt.Fprintf(&b, `</u:%s></s:Body></s:Envelope>`, action)
-	req, err := http.NewRequestWithContext(ctx, "POST", u.control, strings.NewReader(b.String()))
+	// SOAPAction is spelled this way on purpose: some routers are particular
+	resp, err := lanDo(ctx, "POST", u.control, map[string]string{"Content-Type": `text/xml; charset="utf-8"`, "SOAPAction": `"` + u.urn + "#" + action + `"`}, []byte(b.String()), soapLimit)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", `text/xml; charset="utf-8"`)
-	req.Header["SOAPAction"] = []string{`"` + u.urn + "#" + action + `"`} // this exact spelling: some routers are particular
-	u.http.Timeout = 5 * time.Second
-	resp, err := u.http.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, soapLimit))
-	if err != nil {
-		return nil, err
-	}
+	body := resp.Body
 	leaves := map[string]string{}
 	dec := xml.NewDecoder(bytes.NewReader(body))
 	var name string
@@ -399,7 +383,7 @@ func (u *upnp) soap(ctx context.Context, action string, args ...[2]string) (map[
 			name = ""
 		}
 	}
-	if resp.StatusCode >= 400 {
+	if resp.Status >= 400 {
 		code, _ := strconv.Atoi(leaves["errorCode"])
 		return nil, upnpError{Code: code}
 	}

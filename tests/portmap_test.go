@@ -177,6 +177,8 @@ type routerUPnP struct {
 	calls   []string // each action with its arguments
 	denyTTL bool     // refuse a lease with error 725
 	offsite string   // a control URL on another host, when set
+	chunked bool     // answers the actions in chunks, with no length
+	huge    bool     // answers GetExternalIPAddress with more than the client takes
 }
 
 func newRouterUPnP(t *testing.T) *routerUPnP {
@@ -218,9 +220,15 @@ func (r *routerUPnP) serve(w http.ResponseWriter, q *http.Request) {
 	action := q.Header.Get("SOAPAction")
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.chunked {
+		defer w.(http.Flusher).Flush() // a body that is flushed has no length: it goes in chunks
+	}
 	switch action {
 	case `"urn:schemas-upnp-org:service:WANIPConnection:1#GetExternalIPAddress"`:
 		r.calls = append(r.calls, "GetExternalIPAddress")
+		if r.huge {
+			fmt.Fprint(w, strings.Repeat(" ", 100<<10))
+		}
 		fmt.Fprint(w, `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:GetExternalIPAddressResponse xmlns:u="urn:schemas-upnp-org:service:WANIPConnection:1"><NewExternalIPAddress>203.0.113.7</NewExternalIPAddress></u:GetExternalIPAddressResponse></s:Body></s:Envelope>`)
 	case `"urn:schemas-upnp-org:service:WANIPConnection:1#AddPortMapping"`:
 		b := string(body)
@@ -306,6 +314,33 @@ func TestAControlURLOnAnotherHostThanTheRouterIsRefused(t *testing.T) {
 				if len(router.seen()) != 0 {
 					t.Errorf("the router was asked %q", router.seen())
 				}
+				return
+			}
+		case <-deadline:
+			t.Fatal("no failure was reported")
+		}
+	}
+}
+
+// FEAT-0001 R36: an answer in chunks is read, and an answer longer than the client takes is refused.
+func TestAnAnswerInChunksIsReadAndAnAnswerThatIsTooLongIsRefused(t *testing.T) {
+	router := newRouterUPnP(t)
+	router.chunked = true
+	s, _ := openMapped(t, &zito.PortMap{UPnP: true, SSDP: router.ssdp.LocalAddr().String()})
+	if ev := nextMapped(t, s); ev.ExternalIP != "203.0.113.7" {
+		t.Fatalf("%+v", ev)
+	}
+	big := newRouterUPnP(t)
+	big.huge = true
+	s2, _ := openMapped(t, &zito.PortMap{UPnP: true, SSDP: big.ssdp.LocalAddr().String()})
+	deadline := time.After(wait)
+	for {
+		select {
+		case e := <-s2.Events():
+			switch e.(type) {
+			case zito.PortMapped:
+				t.Fatal("an answer of 100 KB was taken")
+			case zito.PortMapFailed:
 				return
 			}
 		case <-deadline:
