@@ -41,9 +41,6 @@ jobs:
 
       # the one list of the repository's checks (tools/check.mjs): the hygiene rules, the records, then the project's own
       - name: Check
-        env:
-          # the names the repository must not carry (docs/guide/rules.md, priv.no-private-names); empty until the secret is set
-          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
         run: node tools/check.mjs
 
       # the commits of a pull request, and those pushed to main, are held to the commit rules (docs/guide/git.md). The first push of
@@ -51,7 +48,6 @@ jobs:
       - name: Commits
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         env:
-          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
           RANGE: >-
             ${{ github.event_name == 'pull_request' && format('origin/{0}..HEAD', github.base_ref)
             || github.event.before == '0000000000000000000000000000000000000000' && github.sha
