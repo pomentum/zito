@@ -29,4 +29,6 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ### Fixed
 
+- UPnP port mapping found no router on a machine with several adapters: the search for it now leaves from every adapter (BUG-0003, FEAT-0001 R36).
+
 - Limits on hostile input found in review (FEAT-0001 R22): a frame is read as it arrives and not allocated from its announced length; a user name is at most 64 bytes with no control character; searches are matched off the read loop, at most 8 at once, after the minute's budget is looked at; a connection slot is taken before a dial; a second search with a token in use is refused; a search that panics no longer leaves later callers waiting; a caller that joined a search whose first caller gave up searches again; an index nobody made with `NewIndex` is empty and does not panic; the listener goes on after a temporary error.

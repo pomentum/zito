@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pomentum/zito/src/proto"
@@ -270,46 +271,137 @@ func (d upnpDevice) find() (upnpService, bool) {
 
 // discover finds the router's control URL. It trusts an address only if it is the one that answered the search: a description or a control
 // URL on any other host is refused, so a reply on the local network cannot send this client to fetch from elsewhere.
-func (u *upnp) discover(ctx context.Context) error {
-	pc, err := net.ListenPacket("udp4", "0.0.0.0:0")
+// lanAddrs are the IPv4 addresses of this machine that a router can be reached from: one for each address of each adapter that is up, takes
+// multicast and is not a loopback, and none that the system made for itself when it found no network (169.254.0.0/16).
+func lanAddrs() []net.IP {
+	var out []net.IP
+	ifs, err := net.Interfaces()
 	if err != nil {
-		return err
+		return nil
 	}
-	defer pc.Close()
-	stop := context.AfterFunc(ctx, func() { pc.Close() })
-	defer stop()
+	for _, ifi := range ifs {
+		if ifi.Flags&net.FlagUp == 0 || ifi.Flags&net.FlagLoopback != 0 || ifi.Flags&net.FlagMulticast == 0 {
+			continue
+		}
+		addrs, err := ifi.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok {
+				if ip := n.IP.To4(); ip != nil && !ip.IsLinkLocalUnicast() {
+					out = append(out, ip)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// searchSockets opens the sockets a search leaves from. A search for a router goes out of every adapter of this machine, since a machine with
+// several (a virtual switch, a VPN) sends one out of the adapter its routing table prefers, and the router may not be on that one. A search to
+// an address that is not a multicast one, as a test makes, leaves from the one socket the system picks: a socket bound to an adapter's
+// address may not reach a loopback address, and a router that is asked by its address needs no choice of adapter.
+func searchSockets(dst *net.UDPAddr) ([]net.PacketConn, error) {
+	var out []net.PacketConn
+	if dst.IP.IsMulticast() {
+		for _, ip := range lanAddrs() {
+			lc := net.ListenConfig{Control: multicastFrom(ip)}
+			if pc, err := lc.ListenPacket(context.Background(), "udp4", net.JoinHostPort(ip.String(), "0")); err == nil {
+				out = append(out, pc)
+			}
+		}
+	}
+	if len(out) == 0 {
+		pc, err := net.ListenPacket("udp4", "0.0.0.0:0")
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, pc)
+	}
+	return out, nil
+}
+
+type ssdpAnswer struct {
+	data []byte
+	from net.Addr
+}
+
+func (u *upnp) discover(ctx context.Context) error {
 	dst, err := net.ResolveUDPAddr("udp4", u.ssdp)
 	if err != nil {
 		return err
 	}
-	for _, st := range []string{"urn:schemas-upnp-org:device:InternetGatewayDevice:2", "urn:schemas-upnp-org:device:InternetGatewayDevice:1"} {
-		req := "M-SEARCH * HTTP/1.1\r\nHOST: " + u.ssdp + "\r\nST: " + st + "\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nUSER-AGENT: zito\r\n\r\n"
-		if _, err := pc.WriteTo([]byte(req), dst); err != nil {
-			return err
+	pcs, err := searchSockets(dst)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		for _, pc := range pcs {
+			pc.Close()
+		}
+	}()
+	stop := context.AfterFunc(ctx, func() {
+		for _, pc := range pcs {
+			pc.Close()
+		}
+	})
+	defer stop()
+	sent := 0
+	for _, pc := range pcs {
+		ok := false
+		for _, st := range []string{"urn:schemas-upnp-org:device:InternetGatewayDevice:2", "urn:schemas-upnp-org:device:InternetGatewayDevice:1"} {
+			req := "M-SEARCH * HTTP/1.1\r\nHOST: " + u.ssdp + "\r\nST: " + st + "\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nUSER-AGENT: zito\r\n\r\n"
+			if _, err := pc.WriteTo([]byte(req), dst); err == nil {
+				ok = true
+			}
+		}
+		if ok {
+			sent++
 		}
 	}
-	_ = pc.SetReadDeadline(time.Now().Add(3 * time.Second))
-	buf := make([]byte, 4096)
-	for {
-		n, from, err := pc.ReadFrom(buf)
-		if err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
+	if sent == 0 {
+		return errors.New("the search could not be sent from any adapter")
+	}
+	answers := make(chan ssdpAnswer)
+	var readers sync.WaitGroup
+	for _, pc := range pcs {
+		readers.Add(1)
+		go func() {
+			defer readers.Done()
+			_ = pc.SetReadDeadline(time.Now().Add(3 * time.Second))
+			buf := make([]byte, 4096)
+			for {
+				n, from, err := pc.ReadFrom(buf)
+				if err != nil {
+					return
+				}
+				select {
+				case answers <- ssdpAnswer{append([]byte(nil), buf[:n]...), from}:
+				case <-ctx.Done():
+					return
+				}
 			}
-			return errors.New("no router answered the search")
-		}
-		resp, err := readHead(bufio.NewReader(bytes.NewReader(buf[:n])))
+		}()
+	}
+	go func() { readers.Wait(); close(answers) }()
+	for a := range answers {
+		resp, err := readHead(bufio.NewReader(bytes.NewReader(a.data)))
 		if err != nil || resp.Status != 200 {
 			continue
 		}
 		loc, err := url.Parse(resp.Header["location"])
-		if err != nil || loc.Scheme != "http" || loc.Hostname() != from.(*net.UDPAddr).IP.String() {
+		if err != nil || loc.Scheme != "http" || loc.Hostname() != a.from.(*net.UDPAddr).IP.String() {
 			continue
 		}
 		if err := u.read(ctx, loc); err == nil {
 			return nil
 		}
 	}
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return errors.New("no router answered the search")
 }
 
 func (u *upnp) read(ctx context.Context, loc *url.URL) error {

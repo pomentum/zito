@@ -349,3 +349,113 @@ func TestAnAnswerInChunksIsReadAndAnAnswerThatIsTooLongIsRefused(t *testing.T) {
 		}
 	}
 }
+
+// lanAdapters are the adapters of this machine that are up, take multicast, are not loopbacks and have an IPv4 address that is not
+// link-local, with those addresses: the adapters a search for a router must leave from.
+func lanAdapters(t *testing.T) (ifs []net.Interface, addrs []string) {
+	t.Helper()
+	all, err := net.Interfaces()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ifi := range all {
+		if ifi.Flags&net.FlagUp == 0 || ifi.Flags&net.FlagLoopback != 0 || ifi.Flags&net.FlagMulticast == 0 {
+			continue
+		}
+		as, _ := ifi.Addrs()
+		found := false
+		for _, a := range as {
+			if n, ok := a.(*net.IPNet); ok {
+				if ip := n.IP.To4(); ip != nil && !ip.IsLinkLocalUnicast() {
+					addrs = append(addrs, ip.String())
+					found = true
+				}
+			}
+		}
+		if found {
+			ifs = append(ifs, ifi)
+		}
+	}
+	return ifs, addrs
+}
+
+// FEAT-0001 R36, BUG-0003: the search for a router leaves from every adapter of the machine, since a machine with several sends a search
+// out of the one its routing table prefers, and the router may not be on that one. The stand-in listens on a multicast group of its own, on
+// every adapter, and notes the socket (address and port) each search came from: a search from each adapter is a socket of its own, so there
+// are as many as there are addresses, and one search from one socket is one. A machine with one address has nothing to show, and so has a
+// machine that does not loop a multicast packet back to a listener on the same host (a firewall can stop it): the test is skipped on both.
+func TestTheSearchForARouterLeavesFromEveryAdapter(t *testing.T) {
+	ifs, addrs := lanAdapters(t)
+	if len(addrs) < 2 {
+		t.Skip("this machine has one address that a router can be reached from: a search from every adapter is the same as a search from one")
+	}
+	free, err := net.ListenPacket("udp4", "0.0.0.0:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, p, _ := net.SplitHostPort(free.LocalAddr().String())
+	free.Close()
+	group := "239.255.255.250:" + p
+	gaddr, err := net.ResolveUDPAddr("udp4", group)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	from := map[string]bool{}
+	for i := range ifs {
+		pc, err := net.ListenMulticastUDP("udp4", &ifs[i], gaddr)
+		if err != nil {
+			t.Skipf("the stand-in cannot join the multicast group on %s: %v", ifs[i].Name, err)
+		}
+		defer pc.Close()
+		go func() {
+			buf := make([]byte, 2048)
+			for {
+				n, a, err := pc.ReadFrom(buf)
+				if err != nil {
+					return
+				}
+				if strings.HasPrefix(string(buf[:n]), "M-SEARCH") {
+					mu.Lock()
+					from[a.String()] = true
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+	// a control: a packet from a plain socket must reach the stand-in, or this machine does not loop multicast back and nothing can be shown
+	probe, err := net.ListenPacket("udp4", "0.0.0.0:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe.WriteTo([]byte("M-SEARCH probe"), gaddr)
+	probe.Close()
+	time.Sleep(time.Second)
+	mu.Lock()
+	heard := len(from)
+	from = map[string]bool{}
+	mu.Unlock()
+	if heard == 0 {
+		t.Skip("this machine does not loop a multicast packet back to a listener on it, so the stand-in cannot hear a search")
+	}
+	srv := newServer(t, "pw")
+	s, err := zito.Open(context.Background(), zito.Config{Username: "acme-me", Password: "pw", Server: srv.addr(), Listen: "127.0.0.1:0",
+		MapPort: &zito.PortMap{UPnP: true, SSDP: group, Lease: 20 * time.Second}, LoginWait: wait})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Close)
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
+		mu.Lock()
+		n := len(from)
+		mu.Unlock()
+		if n >= len(addrs) {
+			break
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(from) < len(addrs) {
+		t.Errorf("the searches came from %d sockets %v, and the machine has %d addresses %v", len(from), from, len(addrs), addrs)
+	}
+}
