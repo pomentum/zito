@@ -5,6 +5,10 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-12
+
+A version below 1.0 may change the names of its public packages. The library's calls are the same as in 0.1.0.
+
 ### Fixed
 
 - `Stats().HasParent` was true while a search for a parent was under way, and after a parent went, until the list was tried: it is now true only while a parent is joined (BUG-0007, FEAT-0001 R14).
