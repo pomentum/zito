@@ -32,8 +32,9 @@ repeat them.
 | `src/share/` | The index of the files a client shares, search matching and the one exact lookup from a name a peer sends to a file. Standard library only, and no import of zito | [ADR-0002](../adrs/ADR-0002.md) |
 | `src/internal/forwards/` | The generator of the public packages | [ADR-0001](../adrs/ADR-0001.md) |
 | `tests/` | Every test but the examples, black-box (`package zito_test`) | |
-| `.github/` | CI (`workflows/ci.yml`, the checks; `workflows/assurance.yml`, coverage, SBOM, CBOM and the vulnerability scan; both pinned), the pull request template, the issue forms | [ADR-0004](../adrs/ADR-0004.md) |
+| `.github/` | CI (`workflows/ci.yml`, the checks; `workflows/assurance.yml`, coverage, SBOM, CBOM and the vulnerability scan; `workflows/release.yml`, the GitHub release of a tag; all pinned), the pull request template, the issue forms | [ADR-0004](../adrs/ADR-0004.md), [ADR-0007](../adrs/ADR-0007.md) |
 | `tools/real-network.mjs` | Runs the opt-in tests of the real Soulseek network with the owner's accounts: `node tools/real-network.mjs` (see its top comment). No account is made and no password is kept | [FEAT-0001](../features/FEAT-0001.md) |
+| `tools/release-notes.mjs` | Takes the section of one version out of the changelog, for the notes of a release | [ADR-0007](../adrs/ADR-0007.md) |
 | `tools/cbom.mjs`, `tools/sbom.mjs` | The makers of the bill of cryptography and the bill of materials. Neither file is kept in git: the checks and CI make them | [ADR-0004](../adrs/ADR-0004.md) |
 | `.template-version` | The template commit this repository started from, to take the template's later rules in | |
 | `LICENSE`, `LICENSES/`, `REUSE.toml` | The main licence (MIT), the text of every licence in use, and which licence covers which path (rules.md, Licensing) | |
@@ -70,6 +71,19 @@ nobody else has, in front of the real network. With `ZITO_TEST_SOULSEEK_USER2` a
 from a second account. A test never makes an account and never prints a password. A test against a stand-in that listens opens its port on
 `127.0.0.1`, so that Windows does not ask to allow it through its firewall. The real-network test must be reachable, so it listens on
 all addresses (ports 2234 and 2235): on Windows it makes the firewall ask once, and the rule it leaves can be removed afterwards.
+
+### Releases
+
+A release is a git tag `vMAJOR.MINOR.PATCH`: the Go module proxy serves the library from it, so nothing is built or uploaded. `release.yml` makes the GitHub release from the tag ([ADR-0007](../adrs/ADR-0007.md)). The owner approves each step that publishes.
+
+1. Move the `Unreleased` entries of `CHANGELOG.md` under a heading `## X.Y.Z`.
+2. Commit it as `chore: release X.Y.Z`, and merge it into `main` through a reviewed pull request.
+3. Wait until the `check` job of `ci.yml` and the `vulnerabilities` job of `assurance.yml` pass on that commit.
+4. Ask the owner to approve the tag.
+5. Tag the commit `vX.Y.Z` and push the tag.
+6. Read the run of `release.yml`, and open the release it made.
+
+If the workflow stops, read its message, fix the cause, and push the tag again. Delete the tag first if it names the wrong commit.
 
 ### Commit scopes
 

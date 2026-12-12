@@ -11,6 +11,7 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ### Added
 
+- `.github/workflows/release.yml` makes the GitHub release when a tag `vX.Y.Z` is pushed, with the notes of the changelog, the SBOM, the CBOM and the coverage report, once the checks of the commit have passed (ADR-0007). `tools/release-notes.mjs` takes the notes out of the changelog.
 - Obfuscated peer connections, off unless `Config.Obfuscated` is set: a second listener (`ObfuscatedListen`), its port told to the server, and the obfuscated port of a peer dialled first (FEAT-0001 R35 and R38, ADR-0006). The cipher is built from the steps and the worked example of one open-source client's documentation. Dialling the obfuscated port of real peers worked on the real network (14 of 15 answered), and the listener is shown against stand-ins only.
 - `proto.Keystream`, `Obfuscate` and `Deobfuscate`, `SetListenPortObfuscated`, and the obfuscation fields of `PeerAddress` and `ConnectToPeer`. `ParsePeerAddress` reads the obfuscated port at 16 or 32 bits.
 
