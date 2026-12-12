@@ -27,6 +27,6 @@ The steps of a security defect wait until its fix is released, in a repository w
 | [BUG-0004](BUG-0004.md) A candidate parent that cannot be dialled is never asked to connect | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Open | \<the commit> |
 | [BUG-0005](BUG-0005.md) The login never told the server the branch, so no parent was proposed | [FEAT-0001](../features/FEAT-0001.md) R14 | function | major | Open | \<the commit> |
 | [BUG-0006](BUG-0006.md) A parent that goes costs the rest of the list | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Open | \<the commit> |
-| [BUG-0007](BUG-0007.md) Stats says there is a parent while one is only being looked for | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Open | \<the commit> |
+| [BUG-0007](BUG-0007.md) Stats says there is a parent while one is only being looked for | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Fixed | bdeddb3 |
 
 <!-- records:bug:end -->
