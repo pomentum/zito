@@ -5,6 +5,10 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ## Unreleased
 
+### Changed
+
+- `go.mod` names Go 1.23.0, the least that builds the library and its tests, where it named 1.27.1 (ADR-0001). CI still runs 1.27.1.
+
 ### Added
 
 - Obfuscated peer connections, off unless `Config.Obfuscated` is set: a second listener (`ObfuscatedListen`), its port told to the server, and the obfuscated port of a peer dialled first (FEAT-0001 R35 and R38, ADR-0006). The cipher is built from the steps and the worked example of one open-source client's documentation. Dialling the obfuscated port of real peers worked on the real network (14 of 15 answered), and the listener is shown against stand-ins only.

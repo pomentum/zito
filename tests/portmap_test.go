@@ -1,6 +1,7 @@
 package zito_test
 
 import (
+	"context"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -78,7 +79,7 @@ func nextMap(t *testing.T, ch chan [3]uint32) [3]uint32 {
 func openMapped(t *testing.T, pm *zito.PortMap) (*zito.Session, *fakeServer) {
 	t.Helper()
 	srv := newServer(t, "pw")
-	s, err := zito.Open(t.Context(), zito.Config{Username: "acme-me", Password: "pw", Server: srv.addr(), Listen: "127.0.0.1:0", MapPort: pm, LoginWait: wait})
+	s, err := zito.Open(context.Background(), zito.Config{Username: "acme-me", Password: "pw", Server: srv.addr(), Listen: "127.0.0.1:0", MapPort: pm, LoginWait: wait})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -49,7 +49,7 @@ import in `CLAUDE.md` and its line in `AGENTS.md`.
 
 The stack is Go, with no module beyond the standard library ([ADR-0001](../adrs/ADR-0001.md), Proposed).
 
-- **Go 1.27.1**, the version `go.mod` names. No cgo.
+- **Go 1.23.0**, the version `go.mod` names, which is the least that builds the library and its tests. CI and the releases use Go 1.27.1. No cgo.
 - **Node 24** runs the repository's tools.
 
 The rules that hold for any stack (one language per boundary, pinned installs, non-root images, no secret in an image, portable

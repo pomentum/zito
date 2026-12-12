@@ -34,7 +34,7 @@ feature, so this page makes no comparison with one.
 
 ## Use
 
-zito needs Go 1.27.1 and uses the standard library only. No version is tagged yet, so `go get github.com/pomentum/zito@main` gives a pseudo-version of a commit. It has three packages:
+zito needs Go 1.23 and uses the standard library only. No version is tagged yet, so `go get github.com/pomentum/zito@main` gives a pseudo-version of a commit. It has three packages:
 
 | Package | What it is |
 |---|---|
