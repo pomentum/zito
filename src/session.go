@@ -47,6 +47,7 @@ type Config struct {
 // ErrLogin is a login the server refused. Reason is what it said: INVALIDUSERNAME, INVALIDPASS, INVALIDVERSION.
 type ErrLogin struct{ Reason string }
 
+// Error says that the server refused the login, and why.
 func (e ErrLogin) Error() string { return "the Soulseek server refused the login: " + e.Reason }
 
 // ErrRelogged is the end of a session because the account logged in somewhere else: another program, or another copy of this one. A client that

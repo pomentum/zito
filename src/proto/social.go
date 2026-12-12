@@ -190,19 +190,31 @@ func ParseUserInterests(payload []byte) (Interests, error) {
 }
 
 // AddThingILike, RemoveThingILike, AddThingIHate and RemoveThingIHate change this client's interests.
-func AddThingILike(item string) []byte    { return oneStr(CodeAddThingILike, item) }
+func AddThingILike(item string) []byte { return oneStr(CodeAddThingILike, item) }
+
+// RemoveThingILike takes an item out of this client's likes.
 func RemoveThingILike(item string) []byte { return oneStr(CodeRemoveThingILike, item) }
-func AddThingIHate(item string) []byte    { return oneStr(CodeAddThingIHate, item) }
+
+// AddThingIHate adds an item to this client's dislikes.
+func AddThingIHate(item string) []byte { return oneStr(CodeAddThingIHate, item) }
+
+// RemoveThingIHate takes an item out of this client's dislikes.
 func RemoveThingIHate(item string) []byte { return oneStr(CodeRemoveThingIHate, item) }
 
 // RecommendationsRequest, GlobalRecommendationsRequest and SimilarUsersRequest take no field.
-func RecommendationsRequest() []byte       { return msg(CodeRecommendations, nil) }
+func RecommendationsRequest() []byte { return msg(CodeRecommendations, nil) }
+
+// GlobalRecommendationsRequest asks for the recommendations of the whole network.
 func GlobalRecommendationsRequest() []byte { return msg(CodeGlobalRecommendations, nil) }
-func SimilarUsersRequest() []byte          { return msg(CodeSimilarUsers, nil) }
+
+// SimilarUsersRequest asks for the users whose interests are like this client's.
+func SimilarUsersRequest() []byte { return msg(CodeSimilarUsers, nil) }
 
 // ItemRecommendationsRequest and ItemSimilarUsersRequest ask about one item.
 func ItemRecommendationsRequest(item string) []byte { return oneStr(CodeItemRecommendations, item) }
-func ItemSimilarUsersRequest(item string) []byte    { return oneStr(CodeItemSimilarUsers, item) }
+
+// ItemSimilarUsersRequest asks for the users who like one item.
+func ItemSimilarUsersRequest(item string) []byte { return oneStr(CodeItemSimilarUsers, item) }
 
 // Scored is an item with the number of users who recommend it, which is negative for what is not recommended.
 type Scored struct {
@@ -392,6 +404,8 @@ func ParseAdminMessage(payload []byte) (string, error) {
 func ParseParentMinSpeed(payload []byte) (uint32, error) {
 	return parseU32(payload, CodeParentMinSpeed)
 }
+
+// ParseParentSpeedRatio reads the server's ratio of upload speed to children, from a message without its length.
 func ParseParentSpeedRatio(payload []byte) (uint32, error) {
 	return parseU32(payload, CodeParentSpeedRatio)
 }

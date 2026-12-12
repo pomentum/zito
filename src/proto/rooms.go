@@ -159,7 +159,9 @@ func parseRoomMessage(payload []byte, code uint32) (RoomMessage, error) {
 }
 
 // JoinGlobalRoom and LeaveGlobalRoom start and stop the feed of every line said in a public room.
-func JoinGlobalRoom() []byte  { return msg(CodeJoinGlobalRoom, nil) }
+func JoinGlobalRoom() []byte { return msg(CodeJoinGlobalRoom, nil) }
+
+// LeaveGlobalRoom stops the feed JoinGlobalRoom started.
 func LeaveGlobalRoom() []byte { return msg(CodeLeaveGlobalRoom, nil) }
 
 // UserJoined is a user who joined a room this client is in.
@@ -322,19 +324,27 @@ func SetRoomTicker(room, text string) []byte {
 func AddRoomMember(room, username string) []byte {
 	return msg(CodeAddRoomMember, func(w *writer) { w.str(room); w.str(username) })
 }
+
+// RemoveRoomMember takes a user out of a private room.
 func RemoveRoomMember(room, username string) []byte {
 	return msg(CodeRemoveRoomMember, func(w *writer) { w.str(room); w.str(username) })
 }
+
+// AddRoomOperator makes a member of a private room an operator of it.
 func AddRoomOperator(room, username string) []byte {
 	return msg(CodeAddRoomOperator, func(w *writer) { w.str(room); w.str(username) })
 }
+
+// RemoveRoomOperator takes the operator rights of a private room away from a user.
 func RemoveRoomOperator(room, username string) []byte {
 	return msg(CodeRemoveRoomOperator, func(w *writer) { w.str(room); w.str(username) })
 }
 
 // CancelRoomMembership leaves a private room for good, and CancelRoomOwnership gives up a private room this account owns.
 func CancelRoomMembership(room string) []byte { return oneStr(CodeCancelRoomMembership, room) }
-func CancelRoomOwnership(room string) []byte  { return oneStr(CodeCancelRoomOwnership, room) }
+
+// CancelRoomOwnership gives up a private room this account owns.
+func CancelRoomOwnership(room string) []byte { return oneStr(CodeCancelRoomOwnership, room) }
 
 // EnableRoomInvitations says whether other users may add this account to a private room.
 func EnableRoomInvitations(enable bool) []byte {
@@ -345,12 +355,18 @@ func EnableRoomInvitations(enable bool) []byte {
 func ParseAddRoomMember(payload []byte) (RoomUserEvent, error) {
 	return parseRoomUser(payload, CodeAddRoomMember)
 }
+
+// ParseRemoveRoomMember reads that a user was taken out of a private room.
 func ParseRemoveRoomMember(payload []byte) (RoomUserEvent, error) {
 	return parseRoomUser(payload, CodeRemoveRoomMember)
 }
+
+// ParseAddRoomOperator reads that a user became an operator of a private room.
 func ParseAddRoomOperator(payload []byte) (RoomUserEvent, error) {
 	return parseRoomUser(payload, CodeAddRoomOperator)
 }
+
+// ParseRemoveRoomOperator reads that a user lost the operator rights of a private room.
 func ParseRemoveRoomOperator(payload []byte) (RoomUserEvent, error) {
 	return parseRoomUser(payload, CodeRemoveRoomOperator)
 }
@@ -359,12 +375,18 @@ func ParseRemoveRoomOperator(payload []byte) (RoomUserEvent, error) {
 func ParseRoomMembershipGranted(payload []byte) (string, error) {
 	return parseStr(payload, CodeRoomMembershipGranted)
 }
+
+// ParseRoomMembershipRevoked reads the private room this account was taken out of.
 func ParseRoomMembershipRevoked(payload []byte) (string, error) {
 	return parseStr(payload, CodeRoomMembershipRevoked)
 }
+
+// ParseRoomOperatorshipGranted reads the private room this account became an operator of.
 func ParseRoomOperatorshipGranted(payload []byte) (string, error) {
 	return parseStr(payload, CodeRoomOperatorshipGranted)
 }
+
+// ParseRoomOperatorshipRevoked reads the private room this account lost the operator rights of.
 func ParseRoomOperatorshipRevoked(payload []byte) (string, error) {
 	return parseStr(payload, CodeRoomOperatorshipRevoked)
 }

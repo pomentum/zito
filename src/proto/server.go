@@ -8,7 +8,7 @@ import (
 	"net"
 )
 
-// The codes of the server messages in this file.
+// The codes of the server messages the library reads and writes.
 const (
 	CodeLogin              = 1
 	CodeSetListenPort      = 2

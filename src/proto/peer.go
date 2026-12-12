@@ -7,7 +7,7 @@ import (
 	"io"
 )
 
-// The codes of the peer messages in this file. A peer message has a four-byte code after its length.
+// The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const (
 	CodeGetShareFileList      = 4
 	CodeSharedFileList        = 5
@@ -377,9 +377,13 @@ func UploadDenied(path, reason string) []byte {
 
 // ParseQueueUpload, ParsePlaceInQueueRequest and ParseUploadFailed read a message that holds one file path.
 func ParseQueueUpload(payload []byte) (string, error) { return parseStr(payload, CodeQueueUpload) }
+
+// ParsePlaceInQueueRequest reads the path of the file a peer asks the place of.
 func ParsePlaceInQueueRequest(payload []byte) (string, error) {
 	return parseStr(payload, CodePlaceInQueueRequest)
 }
+
+// ParseUploadFailed reads the path of the file whose upload failed.
 func ParseUploadFailed(payload []byte) (string, error) { return parseStr(payload, CodeUploadFailed) }
 
 // QueuePlace is where a file is in a peer's queue.
@@ -443,6 +447,7 @@ func ParseFileTicket(b []byte) (uint32, error) {
 	return uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16 | uint32(b[3])<<24, nil
 }
 
+// ParseFileOffset reads the 8 bytes a downloader sends on a file connection: where in the file it wants the bytes to start.
 func ParseFileOffset(b []byte) (uint64, error) {
 	if len(b) < 8 {
 		return 0, ErrShort

@@ -204,11 +204,16 @@ func declsOf(fset *token.FileSet, d ast.Decl, imports map[string]string) []decl 
 					if !n.IsExported() {
 						continue
 					}
+					ndoc := doc
+					if ndoc == nil && len(d.Specs) > 1 && d.Doc != nil {
+						// a name of a documented group with no comment of its own is given the group's, so that no name shows bare
+						ndoc = &ast.CommentGroup{List: []*ast.Comment{{Text: "// " + n.Name + ": " + groupText(d.Doc)}}}
+					}
 					kind := "var"
 					if d.Tok == token.CONST {
 						kind = "const"
 					}
-					out = append(out, decl{name: n.Name, kind: kind, doc: docOf(doc), text: fmt.Sprintf("%s %s = src.%s", kind, n.Name, n.Name)})
+					out = append(out, decl{name: n.Name, kind: kind, doc: docOf(ndoc), text: fmt.Sprintf("%s %s = src.%s", kind, n.Name, n.Name)})
 				}
 			}
 		}
@@ -306,6 +311,15 @@ func typeText(fset *token.FileSet, e ast.Expr, imports, used map[string]string) 
 		fail(err.Error())
 	}
 	return b.String()
+}
+
+// groupText is the text of a group's comment on one line, without the comment marks.
+func groupText(g *ast.CommentGroup) string {
+	var parts []string
+	for _, c := range g.List {
+		parts = append(parts, strings.TrimSpace(strings.TrimPrefix(c.Text, "//")))
+	}
+	return strings.Join(parts, " ")
 }
 
 func commentsOf(g *ast.CommentGroup) []*ast.Comment {

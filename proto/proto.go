@@ -23,36 +23,52 @@ const AttrSampleRate = src.AttrSampleRate
 // 0 or 1
 const AttrVBR = src.AttrVBR
 
+// CodeAcceptChildren: The codes of the server messages the library reads and writes.
 const CodeAcceptChildren = src.CodeAcceptChildren
 
+// CodeAddRoomMember: The codes of the server messages about rooms.
 const CodeAddRoomMember = src.CodeAddRoomMember
 
+// CodeAddRoomOperator: The codes of the server messages about rooms.
 const CodeAddRoomOperator = src.CodeAddRoomOperator
 
+// CodeAddThingIHate: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeAddThingIHate = src.CodeAddThingIHate
 
+// CodeAddThingILike: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeAddThingILike = src.CodeAddThingILike
 
+// CodeAdminMessage: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeAdminMessage = src.CodeAdminMessage
 
+// CodeCancelRoomMembership: The codes of the server messages about rooms.
 const CodeCancelRoomMembership = src.CodeCancelRoomMembership
 
+// CodeCancelRoomOwnership: The codes of the server messages about rooms.
 const CodeCancelRoomOwnership = src.CodeCancelRoomOwnership
 
+// CodeCantCreateRoom: The codes of the server messages about rooms.
 const CodeCantCreateRoom = src.CodeCantCreateRoom
 
+// CodeChangePasswordResponse: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeChangePasswordResponse = src.CodeChangePasswordResponse
 
+// CodeCheckPrivileges: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeCheckPrivileges = src.CodeCheckPrivileges
 
+// CodeConnectToPeer: The codes of the server messages the library reads and writes.
 const CodeConnectToPeer = src.CodeConnectToPeer
 
+// CodeDistributedBranchLvl: The other codes of the distributed network, one byte each, and the server's two messages about it.
 const CodeDistributedBranchLvl = src.CodeDistributedBranchLvl
 
+// CodeDistributedBranchRoot: The other codes of the distributed network, one byte each, and the server's two messages about it.
 const CodeDistributedBranchRoot = src.CodeDistributedBranchRoot
 
+// CodeDistributedChildDepth: The other codes of the distributed network, one byte each, and the server's two messages about it.
 const CodeDistributedChildDepth = src.CodeDistributedChildDepth
 
+// CodeDistributedEmbedded: The codes of the distributed messages, one byte each.
 const CodeDistributedEmbedded = src.CodeDistributedEmbedded
 
 // The other codes of the distributed network, one byte each, and the server's two messages about it.
@@ -64,6 +80,7 @@ const CodeDistributedSearch = src.CodeDistributedSearch
 // the server's message to a branch root: a distributed message inside
 const CodeEmbeddedMessage = src.CodeEmbeddedMessage
 
+// CodeEnableRoomInvitations: The codes of the server messages about rooms.
 const CodeEnableRoomInvitations = src.CodeEnableRoomInvitations
 
 // CodeExcludedSearchPhrases is the server's list of phrases it drops from a search.
@@ -72,52 +89,71 @@ const CodeExcludedSearchPhrases = src.CodeExcludedSearchPhrases
 // CodeFileSearch is a server message: from the client it carries a token and a query, from the server a user name, a token and a query.
 const CodeFileSearch = src.CodeFileSearch
 
+// CodeFolderContents: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeFolderContents = src.CodeFolderContents
 
+// CodeFolderContentsRequest: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeFolderContentsRequest = src.CodeFolderContentsRequest
 
 // The codes of the messages in this package.
 // CodeGetPeerAddress is a server message, both ways.
 const CodeGetPeerAddress = src.CodeGetPeerAddress
 
-// The codes of the peer messages in this file. A peer message has a four-byte code after its length.
+// The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeGetShareFileList = src.CodeGetShareFileList
 
+// CodeGetUserStats: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeGetUserStats = src.CodeGetUserStats
 
+// CodeGetUserStatus: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeGetUserStatus = src.CodeGetUserStatus
 
+// CodeGivePrivileges: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeGivePrivileges = src.CodeGivePrivileges
 
+// CodeGlobalRecommendations: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeGlobalRecommendations = src.CodeGlobalRecommendations
 
+// CodeGlobalRoomMessage: The codes of the server messages about rooms.
 const CodeGlobalRoomMessage = src.CodeGlobalRoomMessage
 
+// CodeHaveNoParent: The codes of the server messages the library reads and writes.
 const CodeHaveNoParent = src.CodeHaveNoParent
 
+// CodeItemRecommendations: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeItemRecommendations = src.CodeItemRecommendations
 
+// CodeItemSimilarUsers: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeItemSimilarUsers = src.CodeItemSimilarUsers
 
+// CodeJoinGlobalRoom: The codes of the server messages about rooms.
 const CodeJoinGlobalRoom = src.CodeJoinGlobalRoom
 
+// CodeJoinRoom: The codes of the server messages about rooms.
 const CodeJoinRoom = src.CodeJoinRoom
 
+// CodeLeaveGlobalRoom: The codes of the server messages about rooms.
 const CodeLeaveGlobalRoom = src.CodeLeaveGlobalRoom
 
+// CodeLeaveRoom: The codes of the server messages about rooms.
 const CodeLeaveRoom = src.CodeLeaveRoom
 
-// The codes of the server messages in this file.
+// The codes of the server messages the library reads and writes.
 const CodeLogin = src.CodeLogin
 
+// CodeMessageAcked: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeMessageAcked = src.CodeMessageAcked
 
+// CodeMessageUser: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeMessageUser = src.CodeMessageUser
 
+// CodeMessageUsers: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeMessageUsers = src.CodeMessageUsers
 
+// CodeParentMinSpeed: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeParentMinSpeed = src.CodeParentMinSpeed
 
+// CodeParentSpeedRatio: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeParentSpeedRatio = src.CodeParentSpeedRatio
 
 // CodePeerInit is the one-byte code of the first message a client sends on a connection it opened to a peer.
@@ -126,52 +162,73 @@ const CodePeerInit = src.CodePeerInit
 // CodePierceFirewall is the one-byte code of PierceFirewall.
 const CodePierceFirewall = src.CodePierceFirewall
 
+// CodePlaceInQueue: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodePlaceInQueue = src.CodePlaceInQueue
 
+// CodePlaceInQueueRequest: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodePlaceInQueueRequest = src.CodePlaceInQueueRequest
 
+// CodePossibleParents: The codes of the server messages the library reads and writes.
 const CodePossibleParents = src.CodePossibleParents
 
+// CodePrivilegedUsers: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodePrivilegedUsers = src.CodePrivilegedUsers
 
+// CodeQueueUpload: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeQueueUpload = src.CodeQueueUpload
 
+// CodeRecommendations: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeRecommendations = src.CodeRecommendations
 
 // CodeRelogged is the server telling this client that its account logged in somewhere else. It has no fields.
 const CodeRelogged = src.CodeRelogged
 
+// CodeRemoveRoomMember: The codes of the server messages about rooms.
 const CodeRemoveRoomMember = src.CodeRemoveRoomMember
 
+// CodeRemoveRoomOperator: The codes of the server messages about rooms.
 const CodeRemoveRoomOperator = src.CodeRemoveRoomOperator
 
+// CodeRemoveThingIHate: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeRemoveThingIHate = src.CodeRemoveThingIHate
 
+// CodeRemoveThingILike: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeRemoveThingILike = src.CodeRemoveThingILike
 
 // the server's order to drop the parent and every child
 const CodeResetDistributed = src.CodeResetDistributed
 
+// CodeRoomList: The codes of the server messages about rooms.
 const CodeRoomList = src.CodeRoomList
 
+// CodeRoomMembers: The codes of the server messages about rooms.
 const CodeRoomMembers = src.CodeRoomMembers
 
+// CodeRoomMembershipGranted: The codes of the server messages about rooms.
 const CodeRoomMembershipGranted = src.CodeRoomMembershipGranted
 
+// CodeRoomMembershipRevoked: The codes of the server messages about rooms.
 const CodeRoomMembershipRevoked = src.CodeRoomMembershipRevoked
 
+// CodeRoomOperators: The codes of the server messages about rooms.
 const CodeRoomOperators = src.CodeRoomOperators
 
+// CodeRoomOperatorshipGranted: The codes of the server messages about rooms.
 const CodeRoomOperatorshipGranted = src.CodeRoomOperatorshipGranted
 
+// CodeRoomOperatorshipRevoked: The codes of the server messages about rooms.
 const CodeRoomOperatorshipRevoked = src.CodeRoomOperatorshipRevoked
 
+// CodeRoomSearch: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeRoomSearch = src.CodeRoomSearch
 
+// CodeRoomTickerAdded: The codes of the server messages about rooms.
 const CodeRoomTickerAdded = src.CodeRoomTickerAdded
 
+// CodeRoomTickerRemoved: The codes of the server messages about rooms.
 const CodeRoomTickerRemoved = src.CodeRoomTickerRemoved
 
+// CodeRoomTickers: The codes of the server messages about rooms.
 const CodeRoomTickers = src.CodeRoomTickers
 
 // The codes of the server messages about rooms.
@@ -180,49 +237,70 @@ const CodeSayChatroom = src.CodeSayChatroom
 // CodeSearchResponse is a peer message.
 const CodeSearchResponse = src.CodeSearchResponse
 
+// CodeSendUploadSpeed: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeSendUploadSpeed = src.CodeSendUploadSpeed
 
+// CodeServerPing: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeServerPing = src.CodeServerPing
 
+// CodeSetListenPort: The codes of the server messages the library reads and writes.
 const CodeSetListenPort = src.CodeSetListenPort
 
+// CodeSetRoomTicker: The codes of the server messages about rooms.
 const CodeSetRoomTicker = src.CodeSetRoomTicker
 
+// CodeSetStatus: The codes of the server messages the library reads and writes.
 const CodeSetStatus = src.CodeSetStatus
 
+// CodeSharedFileList: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeSharedFileList = src.CodeSharedFileList
 
+// CodeSharedFoldersFiles: The codes of the server messages the library reads and writes.
 const CodeSharedFoldersFiles = src.CodeSharedFoldersFiles
 
+// CodeSimilarUsers: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeSimilarUsers = src.CodeSimilarUsers
 
+// CodeTransferRequest: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeTransferRequest = src.CodeTransferRequest
 
+// CodeTransferResponse: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeTransferResponse = src.CodeTransferResponse
 
+// CodeUnwatchUser: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeUnwatchUser = src.CodeUnwatchUser
 
+// CodeUploadDenied: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeUploadDenied = src.CodeUploadDenied
 
+// CodeUploadFailed: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeUploadFailed = src.CodeUploadFailed
 
+// CodeUserInfo: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeUserInfo = src.CodeUserInfo
 
+// CodeUserInfoRequest: The codes of the peer messages the library reads and writes. A peer message has a four-byte code after its length.
 const CodeUserInfoRequest = src.CodeUserInfoRequest
 
+// CodeUserInterests: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeUserInterests = src.CodeUserInterests
 
+// CodeUserJoinedRoom: The codes of the server messages about rooms.
 const CodeUserJoinedRoom = src.CodeUserJoinedRoom
 
+// CodeUserLeftRoom: The codes of the server messages about rooms.
 const CodeUserLeftRoom = src.CodeUserLeftRoom
 
+// CodeUserSearch: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeUserSearch = src.CodeUserSearch
 
 // The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeWatchUser = src.CodeWatchUser
 
+// CodeWishlistInterval: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeWishlistInterval = src.CodeWishlistInterval
 
+// CodeWishlistSearch: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeWishlistSearch = src.CodeWishlistSearch
 
 // The directions of a transfer, as the protocol numbers them.
@@ -261,30 +339,40 @@ const MaxPicture = src.MaxPicture
 // MaxString is the longest string read.
 const MaxString = src.MaxString
 
+// PermissionEveryone: Permission says who may upload to a user, as a user's info states it.
 const PermissionEveryone = src.PermissionEveryone
 
 // Permission says who may upload to a user, as a user's info states it.
 const PermissionNoOne = src.PermissionNoOne
 
+// PermissionPermitted: Permission says who may upload to a user, as a user's info states it.
 const PermissionPermitted = src.PermissionPermitted
 
+// PermissionUsersList: Permission says who may upload to a user, as a user's info states it.
 const PermissionUsersList = src.PermissionUsersList
 
+// ReasonCancelled: The reasons the protocol gives for a refusal.
 const ReasonCancelled = src.ReasonCancelled
 
+// ReasonComplete: The reasons the protocol gives for a refusal.
 const ReasonComplete = src.ReasonComplete
 
 // The reasons the protocol gives for a refusal.
 const ReasonNotShared = src.ReasonNotShared
 
+// ReasonQueued: The reasons the protocol gives for a refusal.
 const ReasonQueued = src.ReasonQueued
 
+// ReasonReadError: The reasons the protocol gives for a refusal.
 const ReasonReadError = src.ReasonReadError
 
+// ReasonShutdown: The reasons the protocol gives for a refusal.
 const ReasonShutdown = src.ReasonShutdown
 
+// ReasonTooMany: The reasons the protocol gives for a refusal.
 const ReasonTooMany = src.ReasonTooMany
 
+// StatusAway: The statuses of a user.
 const StatusAway = src.StatusAway
 
 // The statuses of a user.
@@ -296,6 +384,7 @@ const StatusOnline = src.StatusOnline
 // The version a client says it is. The server refuses a version it does not know, so these are the pair other clients are accepted with.
 const VersionMajor = src.VersionMajor
 
+// VersionMinor: The version a client says it is. The server refuses a version it does not know, so these are the pair other clients are accepted with.
 const VersionMinor = src.VersionMinor
 
 // ErrLarge is a length that is past a limit.
@@ -429,8 +518,10 @@ func AcceptChildren(accept bool) []byte { return src.AcceptChildren(accept) }
 // The messages that manage a private room. The owner and the operators of a room send them, and the server sends the same to the room.
 func AddRoomMember(room string, username string) []byte { return src.AddRoomMember(room, username) }
 
+// AddRoomOperator makes a member of a private room an operator of it.
 func AddRoomOperator(room string, username string) []byte { return src.AddRoomOperator(room, username) }
 
+// AddThingIHate adds an item to this client's dislikes.
 func AddThingIHate(item string) []byte { return src.AddThingIHate(item) }
 
 // AddThingILike, RemoveThingILike, AddThingIHate and RemoveThingIHate change this client's interests.
@@ -445,6 +536,7 @@ func BranchRoot(root string) []byte { return src.BranchRoot(root) }
 // CancelRoomMembership leaves a private room for good, and CancelRoomOwnership gives up a private room this account owns.
 func CancelRoomMembership(room string) []byte { return src.CancelRoomMembership(room) }
 
+// CancelRoomOwnership gives up a private room this account owns.
 func CancelRoomOwnership(room string) []byte { return src.CancelRoomOwnership(room) }
 
 // CheckPrivilegesRequest asks how much time of privileges this account has.
@@ -485,6 +577,7 @@ func GetUserStatus(username string) []byte { return src.GetUserStatus(username) 
 // GivePrivileges gives days of this account's privileges to a user.
 func GivePrivileges(username string, days uint32) []byte { return src.GivePrivileges(username, days) }
 
+// GlobalRecommendationsRequest asks for the recommendations of the whole network.
 func GlobalRecommendationsRequest() []byte { return src.GlobalRecommendationsRequest() }
 
 // HaveNoParent tells the server whether this client has no parent in the distributed network: while it has none, the server sends it
@@ -494,6 +587,7 @@ func HaveNoParent(none bool) []byte { return src.HaveNoParent(none) }
 // ItemRecommendationsRequest and ItemSimilarUsersRequest ask about one item.
 func ItemRecommendationsRequest(item string) []byte { return src.ItemRecommendationsRequest(item) }
 
+// ItemSimilarUsersRequest asks for the users who like one item.
 func ItemSimilarUsersRequest(item string) []byte { return src.ItemSimilarUsersRequest(item) }
 
 // JoinGlobalRoom and LeaveGlobalRoom start and stop the feed of every line said in a public room.
@@ -502,6 +596,7 @@ func JoinGlobalRoom() []byte { return src.JoinGlobalRoom() }
 // JoinRoom joins a room, and makes it, as a private one when private is set, if it does not exist.
 func JoinRoom(room string, private bool) []byte { return src.JoinRoom(room, private) }
 
+// LeaveGlobalRoom stops the feed JoinGlobalRoom started.
 func LeaveGlobalRoom() []byte { return src.LeaveGlobalRoom() }
 
 // LeaveRoom leaves a room.
@@ -527,6 +622,7 @@ func ParseAddRoomMember(payload []byte) (RoomUserEvent, error) {
 	return src.ParseAddRoomMember(payload)
 }
 
+// ParseAddRoomOperator reads that a user became an operator of a private room.
 func ParseAddRoomOperator(payload []byte) (RoomUserEvent, error) {
 	return src.ParseAddRoomOperator(payload)
 }
@@ -565,6 +661,7 @@ func ParseExcludedSearchPhrases(payload []byte) ([]string, error) {
 	return src.ParseExcludedSearchPhrases(payload)
 }
 
+// ParseFileOffset reads the 8 bytes a downloader sends on a file connection: where in the file it wants the bytes to start.
 func ParseFileOffset(b []byte) (uint64, error) { return src.ParseFileOffset(b) }
 
 // ParseFileTicket and ParseFileOffset read the four and the eight bytes.
@@ -617,6 +714,7 @@ func ParseLoginResponse(payload []byte) (LoginResponse, error) {
 // ParseParentMinSpeed and ParseParentSpeedRatio read the server's rule for who may take children in the distributed network.
 func ParseParentMinSpeed(payload []byte) (uint32, error) { return src.ParseParentMinSpeed(payload) }
 
+// ParseParentSpeedRatio reads the server's ratio of upload speed to children, from a message without its length.
 func ParseParentSpeedRatio(payload []byte) (uint32, error) { return src.ParseParentSpeedRatio(payload) }
 
 // ParsePeerAddress reads the answer from a message without its length.
@@ -627,6 +725,7 @@ func ParsePeerInit(payload []byte) (username string, kind string, err error) {
 	return src.ParsePeerInit(payload)
 }
 
+// ParsePlaceInQueueRequest reads the path of the file a peer asks the place of.
 func ParsePlaceInQueueRequest(payload []byte) (string, error) {
 	return src.ParsePlaceInQueueRequest(payload)
 }
@@ -655,10 +754,12 @@ func ParseRecommendations(payload []byte) (Recommendations, error) {
 	return src.ParseRecommendations(payload)
 }
 
+// ParseRemoveRoomMember reads that a user was taken out of a private room.
 func ParseRemoveRoomMember(payload []byte) (RoomUserEvent, error) {
 	return src.ParseRemoveRoomMember(payload)
 }
 
+// ParseRemoveRoomOperator reads that a user lost the operator rights of a private room.
 func ParseRemoveRoomOperator(payload []byte) (RoomUserEvent, error) {
 	return src.ParseRemoveRoomOperator(payload)
 }
@@ -674,6 +775,7 @@ func ParseRoomMembershipGranted(payload []byte) (string, error) {
 	return src.ParseRoomMembershipGranted(payload)
 }
 
+// ParseRoomMembershipRevoked reads the private room this account was taken out of.
 func ParseRoomMembershipRevoked(payload []byte) (string, error) {
 	return src.ParseRoomMembershipRevoked(payload)
 }
@@ -681,10 +783,12 @@ func ParseRoomMembershipRevoked(payload []byte) (string, error) {
 // ParseRoomOperators reads the operators of a private room, from a message without its length.
 func ParseRoomOperators(payload []byte) (RoomPeople, error) { return src.ParseRoomOperators(payload) }
 
+// ParseRoomOperatorshipGranted reads the private room this account became an operator of.
 func ParseRoomOperatorshipGranted(payload []byte) (string, error) {
 	return src.ParseRoomOperatorshipGranted(payload)
 }
 
+// ParseRoomOperatorshipRevoked reads the private room this account lost the operator rights of.
 func ParseRoomOperatorshipRevoked(payload []byte) (string, error) {
 	return src.ParseRoomOperatorshipRevoked(payload)
 }
@@ -731,6 +835,7 @@ func ParseTransferResponse(payload []byte) (TransferResponse, error) {
 // ParseUploadDenied reads it from a message without its length.
 func ParseUploadDenied(payload []byte) (Denied, error) { return src.ParseUploadDenied(payload) }
 
+// ParseUploadFailed reads the path of the file whose upload failed.
 func ParseUploadFailed(payload []byte) (string, error) { return src.ParseUploadFailed(payload) }
 
 // ParseUserInfo reads the answer from a message without its length. The permission is optional, as the protocol has it.
@@ -786,16 +891,20 @@ func ReadFrame(r io.Reader) ([]byte, error) { return src.ReadFrame(r) }
 // RecommendationsRequest, GlobalRecommendationsRequest and SimilarUsersRequest take no field.
 func RecommendationsRequest() []byte { return src.RecommendationsRequest() }
 
+// RemoveRoomMember takes a user out of a private room.
 func RemoveRoomMember(room string, username string) []byte {
 	return src.RemoveRoomMember(room, username)
 }
 
+// RemoveRoomOperator takes the operator rights of a private room away from a user.
 func RemoveRoomOperator(room string, username string) []byte {
 	return src.RemoveRoomOperator(room, username)
 }
 
+// RemoveThingIHate takes an item out of this client's dislikes.
 func RemoveThingIHate(item string) []byte { return src.RemoveThingIHate(item) }
 
+// RemoveThingILike takes an item out of this client's likes.
 func RemoveThingILike(item string) []byte { return src.RemoveThingILike(item) }
 
 // RoomListRequest asks for the list of rooms.
@@ -835,6 +944,7 @@ func SharedFoldersFiles(folders uint32, files uint32) []byte {
 	return src.SharedFoldersFiles(folders, files)
 }
 
+// SimilarUsersRequest asks for the users whose interests are like this client's.
 func SimilarUsersRequest() []byte { return src.SimilarUsersRequest() }
 
 // TransferReply makes an answer: allowed, or refused with a reason.

@@ -29,6 +29,7 @@ const (
 // ErrDenied is an upload a user refused, with the reason the user gave: "File not shared.", "Cancelled", "Too many files".
 type ErrDenied struct{ Reason string }
 
+// Error says that the user refused, and why.
 func (e ErrDenied) Error() string { return "the user refused the upload: " + e.Reason }
 
 // ErrUploadFailed is an upload the user began and then said failed.

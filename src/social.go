@@ -149,19 +149,27 @@ func (s *Session) SetTicker(room, text string) error {
 }
 
 // JoinGlobal starts the feed of every line said in a public room, which arrives as GlobalRoomMessage events. LeaveGlobal stops it.
-func (s *Session) JoinGlobal() error  { return s.send1(proto.JoinGlobalRoom(), nil) }
+func (s *Session) JoinGlobal() error { return s.send1(proto.JoinGlobalRoom(), nil) }
+
+// LeaveGlobal stops the feed that JoinGlobal started.
 func (s *Session) LeaveGlobal() error { return s.send1(proto.LeaveGlobalRoom(), nil) }
 
 // The owner of a private room, and its operators, manage who is in it. The server answers with an event of the room.
 func (s *Session) AddMember(room, username string) error {
 	return s.send1(proto.AddRoomMember(room, username), checkPair(room, username))
 }
+
+// RemoveMember takes a user out of a private room.
 func (s *Session) RemoveMember(room, username string) error {
 	return s.send1(proto.RemoveRoomMember(room, username), checkPair(room, username))
 }
+
+// AddOperator makes a member of a private room an operator of it.
 func (s *Session) AddOperator(room, username string) error {
 	return s.send1(proto.AddRoomOperator(room, username), checkPair(room, username))
 }
+
+// RemoveOperator takes the operator rights of a private room away from a user.
 func (s *Session) RemoveOperator(room, username string) error {
 	return s.send1(proto.RemoveRoomOperator(room, username), checkPair(room, username))
 }
@@ -170,6 +178,8 @@ func (s *Session) RemoveOperator(room, username string) error {
 func (s *Session) CancelMembership(room string) error {
 	return s.send1(proto.CancelRoomMembership(room), checkName("room", room))
 }
+
+// CancelOwnership gives up a private room this account owns.
 func (s *Session) CancelOwnership(room string) error {
 	return s.send1(proto.CancelRoomOwnership(room), checkName("room", room))
 }
@@ -190,12 +200,18 @@ func checkPair(room, username string) error {
 func (s *Session) Like(item string) error {
 	return s.send1(proto.AddThingILike(item), checkName("item", item))
 }
+
+// Unlike takes an item out of what this account likes.
 func (s *Session) Unlike(item string) error {
 	return s.send1(proto.RemoveThingILike(item), checkName("item", item))
 }
+
+// Hate adds an item to what this account dislikes.
 func (s *Session) Hate(item string) error {
 	return s.send1(proto.AddThingIHate(item), checkName("item", item))
 }
+
+// Unhate takes an item out of what this account dislikes.
 func (s *Session) Unhate(item string) error {
 	return s.send1(proto.RemoveThingIHate(item), checkName("item", item))
 }

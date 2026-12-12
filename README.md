@@ -6,18 +6,35 @@ A lightweight Go client library for the Soulseek peer-to-peer protocol.
 
 ## Status
 
-Early. The library logs in, searches, joins rooms, sends messages, browses users, shares an index of files, answers the searches of others and transfers files. Rooms, messages and transfers are shown against stand-ins on one machine, and not yet on the real network (the records say which). A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
-What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
+Early, and not yet proven against the real network in every part. What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
+
+- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, and joining the distributed network under a parent (3096 searches reached a client in 90 seconds).
+- **Shown only against stand-ins on one machine:** joining and talking in rooms, private messages, browsing a user, downloads and uploads, taking children, keeping a session, and port mapping by NAT-PMP and UPnP.
+- **Not built:** obfuscated peer connections. The one public description of the cipher disagrees with itself and has no test vector.
+
+A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
 
 ## What it covers
 
-The search side of Soulseek: logging in, searching, answering the searches of others and sparing the network. It is not a full client yet.
-[FEAT-0001](docs/features/FEAT-0001.md) lists, area by area, what is built and what is not, and [the priorities](docs/adrs/priorities.md)
-say what comes next. No other Go library for Soulseek was compared feature by feature, so this page makes no comparison with one.
+| Area | What the library does |
+|---|---|
+| Session | Logs in, pings the server, and `Keep` opens a session again after one ends |
+| Searching | Searches the network, one user, a room or a wishlist, and spaces the searches so the network is spared (`Pacer`, `Searches`, `Query`) |
+| Sharing | Answers the searches of others from an index of the files you choose, with no path of your machine in the answer |
+| People | Watches users, reads their status and statistics, interests, recommendations and privileges |
+| Rooms and messages | Lists, joins and leaves rooms, says things in them, manages private rooms, and sends and receives private messages as events |
+| Browsing | Asks a user for their list of files, for one folder, and for their info, and answers the same from the index |
+| Transfers | Downloads a file into a writer you give it, with a resume offset, and uploads the files of the index with a queue, slots and an optional rate cap |
+| Distributed network | Takes a parent, answers what comes down, and takes children of its own under the server's speed rule |
+| Reaching you | Asks the router to forward the listen port by NAT-PMP or UPnP, and removes the mapping when the session closes |
+
+[FEAT-0001](docs/features/FEAT-0001.md) lists, requirement by requirement, what is built and how it was shown, and
+[the architecture](docs/architecture.md) says how the library is put together. No other Go library for Soulseek was compared feature by
+feature, so this page makes no comparison with one.
 
 ## Use
 
-zito needs Go 1.27.1 and no other module. No version is tagged yet, so `go get github.com/pomentum/zito@main` gives a pseudo-version of a commit. It has three packages:
+zito needs Go 1.27.1 and uses the standard library only. No version is tagged yet, so `go get github.com/pomentum/zito@main` gives a pseudo-version of a commit. It has three packages:
 
 | Package | What it is |
 |---|---|
@@ -62,6 +79,18 @@ A search costs the network something, and Soulseek publishes no limit. `zito.Pac
 search found, and `zito.Query` writes words as the network reads them. A client that only searches opens no port. Set
 `Config.Listen` and `Config.Sharing` only to share files.
 
+What the server tells the client without being asked (private messages, who joined a room, a change of status, an upload that ended) comes on
+`Session.Events()`. A program that reads too slowly loses the oldest events, and `Stats().EventsDropped` counts them.
+
+```go
+s.Message("someone", "hello")
+state, err := s.Join(ctx, "Some Room", false)
+list, err := s.Browse(ctx, "someone")                                  // what they share
+n, err := s.Download(ctx, "someone", `CratesHouseOne.flac`, w, 0)     // w is any io.Writer, 0 is where to start
+```
+
+Runnable forms of these, and of `Keep` and of the options for children and port mapping, are in `example_test.go` and on pkg.go.dev.
+
 ## Develop
 
 ```bash
@@ -70,15 +99,16 @@ node tools/check.mjs           # every check: the format, the records, vet, the 
 CGO_ENABLED=0 go test ./...
 ```
 
-The tests run against stand-ins on this machine and never reach the Soulseek network. One test, in `tests/realnetwork_test.go`, shares three
-tiny files on the real network, and it runs only when it is given an account (`ZITO_TEST_SOULSEEK_USER`,
-`ZITO_TEST_SOULSEEK_PASSWORD` and `ZITO_TEST_SOULSEEK_SHARE=1`).
+The tests run against stand-ins on this machine and never reach the Soulseek network. Tests of the real network are in `tests/realnetwork*_test.go`.
+They run only when they are given accounts, which they never make. `node tools/real-network.mjs` runs them: it asks for the accounts, does not
+echo a password, and keeps a password out of every file and out of the output.
 
 ## Documentation
 
 | For | Read |
 |---|---|
 | Working on the repository, people and agents alike | [`docs/guide/development.md`](docs/guide/development.md), [`docs/guide/git.md`](docs/guide/git.md) |
+| How the library is put together, and what its API offers | [`docs/architecture.md`](docs/architecture.md) |
 | Why it is built as it is | [Architecture decisions](docs/adrs/README.md) |
 | What it does | [Feature records](docs/features/README.md) |
 | Known defects | [Defect records](docs/bugs/README.md) |
