@@ -18,6 +18,8 @@ const (
 	CodeHaveNoParent       = 71
 	CodeAcceptChildren     = 100
 	CodePossibleParents    = 102
+	CodeBranchLevel        = 126 // the server's code for this client's level in the distributed network
+	CodeBranchRoot         = 127 // the server's code for the root of this client's branch
 	// CodeRelogged is the server telling this client that its account logged in somewhere else. It has no fields.
 	CodeRelogged = 41
 )
@@ -117,6 +119,22 @@ func SharedFoldersFiles(folders, files uint32) []byte {
 // HaveNoParent tells the server whether this client has no parent in the distributed network: while it has none, the server sends it
 // candidates for one.
 func HaveNoParent(none bool) []byte { return oneBool(CodeHaveNoParent, none) }
+
+// ServerBranchLevel tells the server this client's level in the distributed network: 0 while it has no parent.
+func ServerBranchLevel(level uint32) []byte {
+	var w writer
+	w.u32(CodeBranchLevel)
+	w.u32(level)
+	return Pack(w.Bytes())
+}
+
+// ServerBranchRoot tells the server the user at the root of this client's branch: this client's own name while it has no parent.
+func ServerBranchRoot(root string) []byte {
+	var w writer
+	w.u32(CodeBranchRoot)
+	w.str(root)
+	return Pack(w.Bytes())
+}
 
 // AcceptChildren tells the server whether this client takes other clients as its children in the distributed network.
 func AcceptChildren(accept bool) []byte { return oneBool(CodeAcceptChildren, accept) }

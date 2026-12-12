@@ -219,8 +219,10 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 		listenPortMessage(port, obfPort),
 		proto.SetStatus(proto.StatusOnline),
 		proto.SharedFoldersFiles(uint32(folders), uint32(files)),
-		proto.AcceptChildren(s.childLimit() > 0),
 		proto.HaveNoParent(true),
+		proto.ServerBranchRoot(cfg.Username),
+		proto.ServerBranchLevel(0),
+		proto.AcceptChildren(s.childLimit() > 0),
 	} {
 		if err := s.write(m); err != nil {
 			return fail(fmt.Errorf("the login was not completed: %w", err))
@@ -701,7 +703,8 @@ func (s *Session) send(user string, resp proto.SearchResponse) error {
 }
 
 // tryParents joins the distributed network under one of the clients the server proposed, and answers the searches that reach it from there.
-// It holds one parent at a time and tells the server when it has none, so that the server proposes more.
+// It holds one parent at a time and tells the server when it has none, so that the server proposes more. When a parent goes, it goes on with the
+// candidates of the list it has not tried.
 func (s *Session) tryParents(parents []proto.Parent) {
 	if s.cfg.Sharing == nil || !s.parent.CompareAndSwap(false, true) {
 		return
@@ -737,10 +740,11 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		}
 		s.tree.lostParent(s.cfg.Username)
 		release()
-		if s.ctx.Err() == nil {
-			_ = s.write(proto.HaveNoParent(true))
+		if s.ctx.Err() != nil {
+			return
 		}
-		return
+		// the server is told at once, and the candidates of this list that were not tried are tried next: a parent leaves often, and a list holds up to 10
+		_ = s.write(proto.HaveNoParent(true))
 	}
 }
 

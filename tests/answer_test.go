@@ -287,6 +287,23 @@ func TestSearchesFromAParentInTheDistributedNetworkAreAnsweredAndAChildIsNotTake
 	}
 }
 
+// FEAT-0001 R14, BUG-0005: after it says it has no parent, the login tells the server the branch it is the root of and its level, which the server
+// seems to wait for before it proposes a parent.
+func TestTheLoginTellsTheServerTheBranchRootAndLevelAfterSayingThereIsNoParent(t *testing.T) {
+	_, srv, _ := open(t, &zito.Sharing{Index: demoIndex(t)}, "127.0.0.1:0")
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 1 {
+		t.Fatalf("%x", m)
+	}
+	root := srv.nextCode(t, proto.CodeBranchRoot)
+	if u, _ := readStr(root[4:]); u != "acme-me" {
+		t.Errorf("the branch root is %q", u)
+	}
+	level := srv.nextCode(t, proto.CodeBranchLevel)
+	if len(level) != 8 || level[4] != 0 || level[5] != 0 || level[6] != 0 || level[7] != 0 {
+		t.Errorf("the branch level is %x", level)
+	}
+}
+
 // FEAT-0001 R14, BUG-0004: a candidate parent that cannot be dialled is asked, through the server, to connect to this client, and then it is the
 // parent: the searches that come down from it are answered.
 func TestACandidateParentThatCannotBeDialledIsAskedThroughTheServerToConnect(t *testing.T) {
@@ -324,6 +341,48 @@ func TestACandidateParentThatCannotBeDialledIsAskedThroughTheServerToConnect(t *
 	}
 	if !s.Stats().HasParent {
 		t.Error("the connection of the candidate was not kept as the parent")
+	}
+}
+
+// FEAT-0001 R14, BUG-0006: when a parent goes, the candidates of the same list that were not tried are tried, with no new list from the server.
+func TestWhenAParentGoesTheNextCandidateOfTheSameListIsTried(t *testing.T) {
+	_, srv, c := open(t, &zito.Sharing{Index: demoIndex(t)}, "127.0.0.1:0")
+	srv.nextCode(t, proto.CodeHaveNoParent)
+	var lns [2]net.Listener
+	conns := make(chan net.Conn, 2)
+	for i := range lns {
+		lns[i], _ = net.Listen("tcp", "127.0.0.1:0")
+		defer lns[i].Close()
+		go func(ln net.Listener) {
+			if pc, err := ln.Accept(); err == nil {
+				conns <- pc
+			}
+		}(lns[i])
+	}
+	c.Write(pack(u32(102), u32(2), str("first-parent"), ip(127, 0, 0, 1), u32(uint32(port(t, lns[0].Addr().String()))),
+		str("second-parent"), ip(127, 0, 0, 1), u32(uint32(port(t, lns[1].Addr().String())))))
+	var first net.Conn
+	select {
+	case first = <-conns:
+	case <-time.After(wait):
+		t.Fatal("no connection to the first parent")
+	}
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 0 {
+		t.Fatalf("%x", m)
+	}
+	first.Close()
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 1 {
+		t.Fatalf("the server was not told that the parent went: %x", m)
+	}
+	var second net.Conn
+	select {
+	case second = <-conns:
+		defer second.Close()
+	case <-time.After(wait):
+		t.Fatal("the second candidate of the list was not tried")
+	}
+	if m := srv.nextCode(t, proto.CodeHaveNoParent); m[4] != 0 {
+		t.Fatalf("the server was not told of the second parent: %x", m)
 	}
 }
 

@@ -41,6 +41,12 @@ const CodeAddThingILike = src.CodeAddThingILike
 // CodeAdminMessage: The codes of the server messages about users, private messages, interests, privileges and the other searches.
 const CodeAdminMessage = src.CodeAdminMessage
 
+// the server's code for this client's level in the distributed network
+const CodeBranchLevel = src.CodeBranchLevel
+
+// the server's code for the root of this client's branch
+const CodeBranchRoot = src.CodeBranchRoot
+
 // CodeCancelRoomMembership: The codes of the server messages about rooms.
 const CodeCancelRoomMembership = src.CodeCancelRoomMembership
 
@@ -943,6 +949,12 @@ func Search(token uint32, query string) []byte { return src.Search(token, query)
 
 // SendUploadSpeed tells the server the speed of an upload that ended, in bytes a second.
 func SendUploadSpeed(speed uint32) []byte { return src.SendUploadSpeed(speed) }
+
+// ServerBranchLevel tells the server this client's level in the distributed network: 0 while it has no parent.
+func ServerBranchLevel(level uint32) []byte { return src.ServerBranchLevel(level) }
+
+// ServerBranchRoot tells the server the user at the root of this client's branch: this client's own name while it has no parent.
+func ServerBranchRoot(root string) []byte { return src.ServerBranchRoot(root) }
 
 // ServerPing is the message that keeps the server connection in use. The server no longer answers it.
 func ServerPing() []byte { return src.ServerPing() }

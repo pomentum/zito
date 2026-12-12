@@ -29,6 +29,8 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ### Fixed
 
+- The login never told the server the branch root and level, and the server proposed no parent: it does now (BUG-0005, FEAT-0001 R14).
+- When a parent went, the other candidates of its list were never tried: they are now (BUG-0006, FEAT-0001 R14).
 - A candidate parent that could not be dialled was never asked, through the server, to connect: the library now does, for up to 3 candidates of a list, when it listens (BUG-0004, FEAT-0001 R14).
 - UPnP port mapping found no router on a machine with several adapters: the search for it now leaves from every adapter (BUG-0003, FEAT-0001 R36).
 

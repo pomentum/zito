@@ -24,6 +24,8 @@ The steps of a security defect wait until its fix is released, in a repository w
 | [BUG-0001](BUG-0001.md) A silent parent in the distributed network was kept for two minutes | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Fixed | 914ac22 |
 | [BUG-0002](BUG-0002.md) A request for the privileged users got no answer | [FEAT-0001](../features/FEAT-0001.md) R27 | function | minor | Fixed | 914ac22 |
 | [BUG-0003](BUG-0003.md) UPnP search leaves from one adapter | [FEAT-0001](../features/FEAT-0001.md) R36 | function | major | Fixed | 77b989b |
-| [BUG-0004](BUG-0004.md) A candidate parent that cannot be dialled is never asked to connect | [FEAT-0001](../features/FEAT-0001.md) R14 | function | major | Open | \<the commit> |
+| [BUG-0004](BUG-0004.md) A candidate parent that cannot be dialled is never asked to connect | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Open | \<the commit> |
+| [BUG-0005](BUG-0005.md) The login never told the server the branch, so no parent was proposed | [FEAT-0001](../features/FEAT-0001.md) R14 | function | major | Open | \<the commit> |
+| [BUG-0006](BUG-0006.md) A parent that goes costs the rest of the list | [FEAT-0001](../features/FEAT-0001.md) R14 | function | minor | Open | \<the commit> |
 
 <!-- records:bug:end -->
