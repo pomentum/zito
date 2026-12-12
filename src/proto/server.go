@@ -96,6 +96,12 @@ func oneBool(code uint32, v bool) []byte {
 // SetListenPort tells the server which port this client listens on for peers.
 func SetListenPort(port uint32) []byte { return oneU32(CodeSetListenPort, port) }
 
+// SetListenPortObfuscated tells the server the port this client listens on and a second port that takes obfuscated connections, of the type
+// ObfuscationRotated.
+func SetListenPortObfuscated(port, obfuscatedPort uint32) []byte {
+	return msg(CodeSetListenPort, func(w *writer) { w.u32(port); w.u32(ObfuscationRotated); w.u32(obfuscatedPort) })
+}
+
 // SetStatus tells the server the user's status.
 func SetStatus(status uint32) []byte { return oneU32(CodeSetStatus, status) }
 
@@ -132,6 +138,10 @@ type ConnectToPeer struct {
 	IP       net.IP
 	Port     int
 	Token    uint32
+	// ObfuscationType and ObfuscatedPort say that the user takes obfuscated connections, and on which port. They are 0 when the message has
+	// no such fields.
+	ObfuscationType uint32
+	ObfuscatedPort  int
 }
 
 // ParseConnectToPeer reads it from a message without its length.
@@ -150,7 +160,15 @@ func ParseConnectToPeer(payload []byte) (ConnectToPeer, error) {
 	if r.err != nil {
 		return ConnectToPeer{}, r.err
 	}
-	return c, nil // what follows (privileged, obfuscation) is not used
+	if r.left() >= 9 { // privileged, the type of obfuscation and its port
+		r.u8()
+		c.ObfuscationType = r.u32()
+		c.ObfuscatedPort = int(r.u32())
+		if r.err != nil {
+			return ConnectToPeer{}, r.err
+		}
+	}
+	return c, nil
 }
 
 // Parent is a client the server proposes as a parent in the distributed network.

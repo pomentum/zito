@@ -27,5 +27,6 @@ What is built is in the [feature records](../features/README.md), named beside e
 | [ADR-0003](ADR-0003.md) | zito writes the Soulseek protocol on the standard library, checks its bytes against the layout the protocol gives, and gives the program a pacer and a keeper of searches so that it does not search more than a person needs. | Proposed | [FEAT-0001](../features/FEAT-0001.md) |
 | [ADR-0004](ADR-0004.md) | CI reports test coverage, makes a CycloneDX SBOM and makes a CBOM from the code, scans for known vulnerabilities and for secrets, and keeps the files as artifacts of the run. | Accepted | [FEAT-0001](../features/FEAT-0001.md) |
 | [ADR-0005](ADR-0005.md) | zito grows from the search side into the whole client: rooms, messages, users, browsing, file transfers, children in the distributed network, a kept connection and opt-in port mapping. A feature counts as supported only when a test and, where it can be, the real network show it. | Accepted | [FEAT-0001](../features/FEAT-0001.md) |
+| [ADR-0006](ADR-0006.md) | zito can listen on a second port for obfuscated peer connections, announce it, and dial the obfuscated port of a peer that announces one. It is off unless the program asks, and it counts as supported only when a real client has shown it. | Proposed | [FEAT-0001](../features/FEAT-0001.md) |
 
 <!-- records:adr:end -->

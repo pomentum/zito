@@ -339,6 +339,9 @@ const MaxPicture = src.MaxPicture
 // MaxString is the longest string read.
 const MaxString = src.MaxString
 
+// ObfuscationRotated is the type of obfuscation that rotates a key, the one type the library speaks. 0 is none.
+const ObfuscationRotated = src.ObfuscationRotated
+
 // PermissionEveryone: Permission says who may upload to a user, as a user's info states it.
 const PermissionEveryone = src.PermissionEveryone
 
@@ -390,6 +393,9 @@ const VersionMinor = src.VersionMinor
 // ErrLarge is a length that is past a limit.
 var ErrLarge = src.ErrLarge
 
+// ErrObfuscated is a message too short to hold its key.
+var ErrObfuscated = src.ErrObfuscated
+
 // ErrShort is a message that ends before its fields do, or a length that is more than what follows.
 var ErrShort = src.ErrShort
 
@@ -428,6 +434,11 @@ type ItemRecommendations = src.ItemRecommendations
 
 // ItemUsers are the users who like an item.
 type ItemUsers = src.ItemUsers
+
+// Keystream is the keystream of one obfuscated message. The first 4 bytes of the message are its key. The key is a little-endian number, and
+// each block of 4 bytes of what follows is XORed with the number rotated 31 bits right once more than the block before it, the first block with
+// the key rotated once. A last block of fewer than 4 bytes uses the first bytes of its block of key.
+type Keystream = src.Keystream
 
 // LoginResponse is the server's answer to Login.
 type LoginResponse = src.LoginResponse
@@ -550,6 +561,9 @@ func ConnectToPeerRequest(token uint32, username string, kind string) []byte {
 	return src.ConnectToPeerRequest(token, username, kind)
 }
 
+// Deobfuscate gives the message of one obfuscated message as it came on the wire, with its length.
+func Deobfuscate(wire []byte) ([]byte, error) { return src.Deobfuscate(wire) }
+
 // EnableRoomInvitations says whether other users may add this account to a private room.
 func EnableRoomInvitations(enable bool) []byte { return src.EnableRoomInvitations(enable) }
 
@@ -613,6 +627,12 @@ func MessageUser(username string, text string) []byte { return src.MessageUser(u
 
 // MessageUsers sends one private message to several users.
 func MessageUsers(usernames []string, text string) []byte { return src.MessageUsers(usernames, text) }
+
+// NewKeystream starts the keystream of a message with the key it was sent with.
+func NewKeystream(key [4]byte) *Keystream { return src.NewKeystream(key) }
+
+// Obfuscate gives a message as it goes on the wire: the key, and then the message, with its length, XORed with the keystream of the key.
+func Obfuscate(key [4]byte, message []byte) []byte { return src.Obfuscate(key, message) }
 
 // Pack puts the length in front of a message.
 func Pack(payload []byte) []byte { return src.Pack(payload) }
@@ -929,6 +949,12 @@ func ServerPing() []byte { return src.ServerPing() }
 
 // SetListenPort tells the server which port this client listens on for peers.
 func SetListenPort(port uint32) []byte { return src.SetListenPort(port) }
+
+// SetListenPortObfuscated tells the server the port this client listens on and a second port that takes obfuscated connections, of the type
+// ObfuscationRotated.
+func SetListenPortObfuscated(port uint32, obfuscatedPort uint32) []byte {
+	return src.SetListenPortObfuscated(port, obfuscatedPort)
+}
 
 // SetRoomTicker sets this client's ticker in a room. An empty text takes it down.
 func SetRoomTicker(room string, text string) []byte { return src.SetRoomTicker(room, text) }

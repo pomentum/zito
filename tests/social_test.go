@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"testing"
 	"time"
@@ -351,32 +352,34 @@ func TestASearchOfOneUserOfARoomAndOfAWishlistIsSentOnceWordedPlainly(t *testing
 // FEAT-0001 R37.
 func TestAProgramThatDoesNotReadTheEventsLosesTheOldestAndTheSessionGoesOn(t *testing.T) {
 	s, srv, c := open(t, nil, "")
-	const total = 600
+	const total, buffer = 600, 256
 	for i := 0; i < total; i++ {
-		c.Write(pack(u32(proto.CodeSayChatroom), str("house"), str("acme-a"), str("line "+string(rune('a'+i%26)))))
+		c.Write(pack(u32(proto.CodeSayChatroom), str("house"), str("acme-a"), str(fmt.Sprintf("line %d", i))))
 	}
-	// the session still answers a request while the events are full
+	// the session still answers a request while the events are full, and it reads the lines before the request
 	answerOnce(t, srv, c, proto.CodeGetUserStatus, pack(u32(proto.CodeGetUserStatus), str("acme-a"), u32(2), []byte{0}))
 	ctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
 	if _, err := s.UserStatus(ctx, "acme-a"); err != nil {
 		t.Fatalf("a request was not answered with the events full: %v", err)
 	}
-	deadline := time.Now().Add(wait)
-	for s.Stats().EventsDropped == 0 && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
+	if got := s.Stats().EventsDropped; got != total-buffer {
+		t.Fatalf("%d events were counted as dropped, want %d", got, total-buffer)
 	}
-	if s.Stats().EventsDropped == 0 {
-		t.Fatal("nothing was counted as dropped")
+	// what is left is the newest, in order: the oldest were the ones dropped
+	for i := total - buffer; i < total; i++ {
+		select {
+		case e := <-s.Events():
+			m, ok := e.(proto.RoomMessage)
+			if !ok || m.Text != fmt.Sprintf("line %d", i) {
+				t.Fatalf("event %d is %+v, want line %d", i, e, i)
+			}
+		default:
+			t.Fatalf("the events ended before line %d", i)
+		}
 	}
-	// what is left is the newest
-	n := 0
-	for len(s.Events()) > 0 {
-		<-s.Events()
-		n++
-	}
-	if n == 0 || n > 256 {
-		t.Fatalf("%d events were left", n)
+	if len(s.Events()) != 0 {
+		t.Fatalf("%d events were left after the newest %d", len(s.Events()), buffer)
 	}
 }
 

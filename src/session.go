@@ -42,6 +42,11 @@ type Config struct {
 	ParentIdle time.Duration
 	// MapPort, if set, asks the router to forward the listen port to this client (NAT-PMP and UPnP). It needs Listen.
 	MapPort *PortMap
+	// Obfuscated turns on obfuscated peer connections: a second listener takes them, the server is told its port, and a peer that tells the
+	// server it takes them is dialled on its obfuscated port first. It needs Listen. MapPort forwards the plain port only.
+	Obfuscated bool
+	// ObfuscatedListen is the address of the second listener, the port of Listen plus one on the same host when empty.
+	ObfuscatedListen string
 }
 
 // ErrLogin is a login the server refused. Reason is what it said: INVALIDUSERNAME, INVALIDPASS, INVALIDVERSION.
@@ -73,6 +78,7 @@ type Session struct {
 	srv   net.Conn
 	wmu   sync.Mutex // one write to the server at a time
 	ln    net.Listener
+	oln   net.Listener // the listener of obfuscated connections, when asked for
 	slots chan struct{}
 	deliv chan struct{}
 	scans chan struct{}
@@ -104,6 +110,7 @@ type Session struct {
 	parentMin, parentRatio atomic.Uint32
 
 	seen, answered, failed, parents atomic.Int64
+	obfOut, obfIn                   atomic.Int64
 }
 
 // Stats is what a session has done with the searches of others, for a run that watches it.
@@ -116,15 +123,21 @@ type Stats struct {
 	Children  int // clients that take this one as their parent
 	// EventsDropped is how many events were lost because the program read them too slowly.
 	EventsDropped int64
+	// ObfuscatedOut and ObfuscatedIn are the connections made to the obfuscated port of a peer and accepted on this client's own, which is
+	// what a run on the real network counts to see that obfuscation was used.
+	ObfuscatedOut, ObfuscatedIn int64
 }
 
 // Stats says what the session has done so far.
 func (s *Session) Stats() Stats {
-	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.parent.Load(), Children: s.tree.count(), EventsDropped: s.dropped.Load()}
+	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.parent.Load(), Children: s.tree.count(), EventsDropped: s.dropped.Load(), ObfuscatedOut: s.obfOut.Load(), ObfuscatedIn: s.obfIn.Load()}
 }
 
 // Open connects to the server and logs in. It listens for peers only when Config.Listen is set. It returns an ErrLogin if the server refuses the account.
 func Open(ctx context.Context, cfg Config) (*Session, error) {
+	if cfg.Obfuscated && cfg.Listen == "" {
+		return nil, errors.New("obfuscated connections need Config.Listen")
+	}
 	if cfg.Server == "" {
 		cfg.Server = DefaultServer
 	}
@@ -172,7 +185,7 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 	}
 	_ = srv.SetDeadline(time.Time{})
 
-	port := uint32(0)
+	port, obfPort := uint32(0), uint32(0)
 	if cfg.Listen != "" {
 		ln, err := net.Listen("tcp", cfg.Listen)
 		if err != nil {
@@ -183,11 +196,27 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 			n, _ := strconv.Atoi(p)
 			port = uint32(n)
 		}
-		go s.accept()
+		go s.accept(ln, false)
+		if cfg.Obfuscated {
+			addr, err := obfuscatedAddr(cfg)
+			if err != nil {
+				return fail(err)
+			}
+			oln, err := net.Listen("tcp", addr)
+			if err != nil {
+				return fail(fmt.Errorf("could not listen on %s for obfuscated connections: %w", addr, err))
+			}
+			s.oln = oln
+			if _, p, err := net.SplitHostPort(oln.Addr().String()); err == nil {
+				n, _ := strconv.Atoi(p)
+				obfPort = uint32(n)
+			}
+			go s.accept(oln, true)
+		}
 	}
 	folders, files := cfg.Sharing.Counts()
 	for _, m := range [][]byte{
-		proto.SetListenPort(port),
+		listenPortMessage(port, obfPort),
 		proto.SetStatus(proto.StatusOnline),
 		proto.SharedFoldersFiles(uint32(folders), uint32(files)),
 		proto.AcceptChildren(s.childLimit() > 0),
@@ -204,6 +233,14 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 	go s.readServer()
 	go s.pingServer()
 	return s, nil
+}
+
+// ObfuscatedAddr is the address this session listens on for obfuscated connections, or empty if it does not.
+func (s *Session) ObfuscatedAddr() string {
+	if s.oln == nil {
+		return ""
+	}
+	return s.oln.Addr().String()
 }
 
 // Addr is the address this session listens on, or empty if it does not.
@@ -257,6 +294,9 @@ func (s *Session) end(err error) {
 	s.srv.Close()
 	if s.ln != nil {
 		s.ln.Close()
+	}
+	if s.oln != nil {
+		s.oln.Close()
 	}
 	for _, ch := range chans {
 		close(ch)
@@ -435,10 +475,11 @@ func (s *Session) attach(conn net.Conn, free func()) (release func()) {
 	}
 }
 
-func (s *Session) accept() {
+// accept takes the connections of a listener, and serves each as a peer. On the listener of obfuscated connections each is obfuscated.
+func (s *Session) accept(ln net.Listener, obfuscated bool) {
 	wait := 5 * time.Millisecond
 	for {
-		conn, err := s.ln.Accept()
+		conn, err := ln.Accept()
 		if err != nil {
 			// a closed listener ends it; any other error, such as no file left to open, is waited out and tried again
 			if errors.Is(err, net.ErrClosed) || s.ctx.Err() != nil {
@@ -453,6 +494,10 @@ func (s *Session) accept() {
 			continue
 		}
 		wait = 5 * time.Millisecond
+		if obfuscated {
+			conn = newObfConn(conn)
+			s.obfIn.Add(1)
+		}
 		go s.peerIn(conn)
 	}
 }
@@ -501,10 +546,12 @@ func (s *Session) peerIn(conn net.Conn) {
 	case "P":
 		s.servePeer(&peerConn{Conn: conn}, in.Username, peerIdle)
 	case "F":
+		plainAfterInit(conn, "F")
 		if s.acceptFile(conn, release) {
 			kept = true
 		}
 	case "D":
+		plainAfterInit(conn, "D")
 		s.serveChild(conn)
 	}
 }
@@ -523,7 +570,7 @@ func (s *Session) connectOut(c proto.ConnectToPeer) {
 	}
 	ctx, cancel := context.WithTimeout(s.ctx, dialWait)
 	defer cancel()
-	conn, err := s.cfg.Dial(ctx, net.JoinHostPort(c.IP.String(), strconv.Itoa(c.Port)))
+	conn, err := s.dialPeer(ctx, proto.PeerAddress{IP: c.IP, Port: c.Port, ObfuscationType: c.ObfuscationType, ObfuscatedPort: c.ObfuscatedPort})
 	if err != nil {
 		free()
 		return
@@ -534,6 +581,7 @@ func (s *Session) connectOut(c proto.ConnectToPeer) {
 		release()
 		return
 	}
+	plainAfterInit(conn, c.Kind)
 	if c.Kind == "F" {
 		// the uploader sends the transfer token next, and the download that waits for it takes the connection
 		if !s.acceptFile(conn, release) {
@@ -624,9 +672,7 @@ func (s *Session) send(user string, resp proto.SearchResponse) error {
 		return err
 	}
 	if a, err := s.lookup(user); err == nil && a.Port > 0 && a.Port <= 65535 && reachable(a.IP) {
-		ctx, cancel := context.WithTimeout(s.ctx, dialWait)
-		conn, err := s.cfg.Dial(ctx, net.JoinHostPort(a.IP.String(), strconv.Itoa(a.Port)))
-		cancel()
+		conn, err := s.dialPeer(s.ctx, a)
 		if err == nil {
 			defer conn.Close()
 			defer context.AfterFunc(s.ctx, func() { conn.Close() })() // a delivery ends with the session
@@ -733,4 +779,49 @@ func (s *Session) pingServer() {
 			return
 		}
 	}
+}
+
+// obfuscatedAddr is the address the listener of obfuscated connections takes: the one given, or the port of Listen plus one.
+func obfuscatedAddr(cfg Config) (string, error) {
+	if cfg.ObfuscatedListen != "" {
+		return cfg.ObfuscatedListen, nil
+	}
+	host, port, err := net.SplitHostPort(cfg.Listen)
+	if err != nil {
+		return "", fmt.Errorf("Config.Listen is not an address: %w", err)
+	}
+	n, err := strconv.Atoi(port)
+	if err != nil || n < 1 || n >= 65535 {
+		return "", errors.New("Config.ObfuscatedListen is needed: the listen port has no port after it")
+	}
+	return net.JoinHostPort(host, strconv.Itoa(n+1)), nil
+}
+
+// listenPortMessage tells the server the ports: the second one only when there is a listener for obfuscated connections.
+func listenPortMessage(port, obfPort uint32) []byte {
+	if obfPort == 0 {
+		return proto.SetListenPort(port)
+	}
+	return proto.SetListenPortObfuscated(port, obfPort)
+}
+
+// dialPeer opens a connection to a peer at an address the server gave. When this client takes obfuscated connections and the peer says it
+// does too, the obfuscated port is dialled first, and the plain port if that does not answer. A connection to an obfuscated port is an
+// obfConn.
+func (s *Session) dialPeer(ctx context.Context, a proto.PeerAddress) (net.Conn, error) {
+	if s.cfg.Obfuscated && a.ObfuscationType == proto.ObfuscationRotated && a.ObfuscatedPort > 0 && a.ObfuscatedPort <= 65535 {
+		dctx, cancel := context.WithTimeout(ctx, dialWait)
+		conn, err := s.cfg.Dial(dctx, net.JoinHostPort(a.IP.String(), strconv.Itoa(a.ObfuscatedPort)))
+		cancel()
+		if err == nil {
+			s.obfOut.Add(1)
+			return newObfConn(conn), nil
+		}
+	}
+	if a.Port <= 0 || a.Port > 65535 {
+		return nil, errors.New("the peer has no port to dial")
+	}
+	dctx, cancel := context.WithTimeout(ctx, dialWait)
+	defer cancel()
+	return s.cfg.Dial(dctx, net.JoinHostPort(a.IP.String(), strconv.Itoa(a.Port)))
 }

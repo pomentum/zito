@@ -22,6 +22,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TESTS = {
   social: { name: "TestReadingRequestsOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_SOCIAL", needs: 1, timeout: "3m", what: "reading requests: rooms, status, interests, privileges" },
   share: { name: "TestSharingOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_SHARE", needs: 1, timeout: "5m", what: "sharing: joins the distributed network, 90 s" },
+  obfuscated: { name: "TestObfuscatedConnectionsOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_OBFUSCATED", needs: 1, timeout: "6m", what: "obfuscation: one search, then user info from peers that announce an obfuscated port" },
   peer: { name: "TestPeersOnTheRealSoulseekNetwork", flag: "ZITO_TEST_SOULSEEK_PEER", needs: 2, timeout: "6m", what: "two accounts: search, browse, user info, folder, download" },
 };
 

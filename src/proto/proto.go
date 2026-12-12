@@ -131,10 +131,12 @@ func GetPeerAddress(username string) []byte {
 
 // PeerAddress is the server's answer to GetPeerAddress.
 type PeerAddress struct {
-	Username       string
-	IP             net.IP
-	Port           int
-	ObfuscatedPort int
+	Username string
+	IP       net.IP
+	Port     int
+	// ObfuscationType is 0 for none and ObfuscationRotated, and ObfuscatedPort is the port that takes obfuscated connections, 0 if none.
+	ObfuscationType uint32
+	ObfuscatedPort  int
 }
 
 // ParsePeerAddress reads the answer from a message without its length.
@@ -149,8 +151,17 @@ func ParsePeerAddress(payload []byte) (PeerAddress, error) {
 	r.fill(ip[:])
 	a.IP = net.IPv4(ip[3], ip[2], ip[1], ip[0]).To4() // the address comes with its bytes in reverse
 	a.Port = int(r.u32())
-	r.u32() // the kind of obfuscation
-	a.ObfuscatedPort = int(r.u32())
+	a.ObfuscationType = r.u32()
+	// the port of an obfuscated connection is 16 bits in the protocol's description of this answer and 32 in the other messages that carry
+	// one, so either width is read, and an answer with nothing after the type has none
+	switch r.left() {
+	case 2:
+		var b [2]byte
+		r.fill(b[:])
+		a.ObfuscatedPort = int(binary.LittleEndian.Uint16(b[:]))
+	case 4:
+		a.ObfuscatedPort = int(r.u32())
+	}
 	if r.err != nil {
 		return PeerAddress{}, r.err
 	}

@@ -18,7 +18,7 @@ files it downloads (it gives zito a writer), the folders it shares (it gives zit
 | The network is spared | Searches are spaced and kept (`Pacer`, `Searches`), the same question to the same user is answered once a minute, and a client that floods is the one that gets banned |
 | Input from the network is hostile | Every length is checked before anything is allocated, every list has a limit, and a message cut short is an error, never a panic |
 | A peer never sees a path of this machine | A file has a virtual name (`Folder\Rel\Path`), and the one lookup from that name to a path is `share.Index.Resolve` |
-| Nothing is done unasked | The listener, port mapping, children and sharing each need a setting. A client that only searches opens no port |
+| Nothing is done unasked | The listener, port mapping, children, sharing and obfuscation each need a setting. A client that only searches opens no port |
 | A session ends cleanly | `Close` ends every connection, closes the event channel, and removes a port mapping before it returns |
 
 ## The packages
@@ -140,6 +140,14 @@ sequenceDiagram
   does not hold is refused with the protocol's reason, whatever the peer wrote.
 - **Browsing** answers a peer's request for the list of shared files, a folder or this user's info from the index, with virtual paths only.
 
+### Obfuscated connections
+
+Where a program sets `Config.Obfuscated`, the session opens a second listener (the listen port plus one, or `ObfuscatedListen`) and tells the
+server its port. A connection to that port is wrapped in a layer that gives back plain bytes and obfuscates what is written: each message has a key of its own,
+and the layer never reads past the end of a message. A connection of type P stays obfuscated, and one of type F or D is obfuscated in its first message only,
+after which the layer is switched off. When a peer announces an obfuscated port, the client dials it first and falls back to the plain port. Only the plain port
+is forwarded by `MapPort`. [ADR-0006](adrs/ADR-0006.md) says why, and what is not yet shown against a real client.
+
 ### The distributed network
 
 A client that shares joins the network of searches as a leaf under a parent the server proposes. The session tells the server whether it
@@ -160,7 +168,7 @@ reset, every connection of the network is dropped.
 | Messages | `Message`, `MessageMany`, and the private messages that arrive as events |
 | Privileges | `Privileges`, `PrivilegedUsers`, `GivePrivileges` |
 | Files | `Browse`, `Folder`, `Download`, `PlaceInQueue`, and the `Uploaded` event |
-| Network | `Sharing.Children`, `Sharing.UploadSpeed`, `Config.ParentIdle`, `Config.MapPort` with the `PortMapped` and `PortMapFailed` events |
+| Network | `Sharing.Children`, `Sharing.UploadSpeed`, `Config.ParentIdle`, `Config.MapPort` with the `PortMapped` and `PortMapFailed` events, `Config.Obfuscated` and `ObfuscatedListen` |
 | Reconnecting | `Keep`, `Config.RetryMin`, `Config.RetryMax`, `Config.PingEvery` |
 | The wire | Everything in `proto`, for a program that wants a message of its own |
 

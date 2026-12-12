@@ -6,7 +6,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"net"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -85,13 +84,12 @@ func (s *Session) claim(token uint32, h handoff) bool {
 func (s *Session) openPeer(ctx context.Context, user, kind string) (net.Conn, func(), error) {
 	if a, err := s.lookup(user); err == nil && a.Port > 0 && a.Port <= 65535 && reachable(a.IP) {
 		if free, ok := s.slot(); ok {
-			dctx, cancel := context.WithTimeout(ctx, dialWait)
-			conn, err := s.cfg.Dial(dctx, net.JoinHostPort(a.IP.String(), strconv.Itoa(a.Port)))
-			cancel()
+			conn, err := s.dialPeer(ctx, a)
 			if err == nil {
 				release := s.attach(conn, free)
 				_ = conn.SetWriteDeadline(time.Now().Add(dialWait))
 				if _, err := conn.Write(proto.PeerInit(s.cfg.Username, kind)); err == nil {
+					plainAfterInit(conn, kind)
 					return conn, release, nil
 				}
 				release()
@@ -121,6 +119,7 @@ func (s *Session) openPeer(ctx context.Context, user, kind string) (net.Conn, fu
 	defer timer.Stop()
 	select {
 	case h := <-ch:
+		plainAfterInit(h.conn, kind) // a connection the peer opened on the obfuscated port is obfuscated in its first message only, unless it is of type P
 		return h.conn, func() { h.release(); free() }, nil
 	case <-timer.C:
 		free()

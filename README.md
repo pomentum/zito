@@ -9,8 +9,7 @@ A lightweight Go client library for the Soulseek peer-to-peer protocol.
 Early, and not yet proven against the real network in every part. What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
 
 - **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, and joining the distributed network under a parent (3096 searches reached a client in 90 seconds).
-- **Shown only against stand-ins on one machine:** joining and talking in rooms, private messages, browsing a user, downloads and uploads, taking children, keeping a session, and port mapping by NAT-PMP and UPnP.
-- **Not built:** obfuscated peer connections. The one public description of the cipher disagrees with itself and has no test vector.
+- **Shown only against stand-ins on one machine:** joining and talking in rooms, private messages, browsing a user, downloads and uploads, taking children, keeping a session, port mapping by NAT-PMP and UPnP, and obfuscated peer connections (off unless asked for). No real client has been used for the last, and the one source of its cipher is an open-source client's documentation.
 
 A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
 
@@ -26,6 +25,7 @@ A client that shares gives the files of its index to any peer that asks, so shar
 | Browsing | Asks a user for their list of files, for one folder, and for their info, and answers the same from the index |
 | Transfers | Downloads a file into a writer you give it, with a resume offset, and uploads the files of the index with a queue, slots and an optional rate cap |
 | Distributed network | Takes a parent, answers what comes down, and takes children of its own under the server's speed rule |
+| Obfuscation | Where asked for, listens on a second port for obfuscated peer connections, tells the server, and dials the obfuscated port of a peer that has one |
 | Reaching you | Asks the router to forward the listen port by NAT-PMP or UPnP, and removes the mapping when the session closes |
 
 [FEAT-0001](docs/features/FEAT-0001.md) lists, requirement by requirement, what is built and how it was shown, and

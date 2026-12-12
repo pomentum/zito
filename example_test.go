@@ -72,7 +72,8 @@ func ExampleConfig() {
 			Children:    10,      // clients that may take this one as their parent
 			UploadSpeed: 1 << 20, // bytes a second this client uploads, which the server's rule weighs
 		},
-		MapPort: &zito.PortMap{UPnP: true, Gateway: "192.168.1.1"}, // UPnP, and NAT-PMP at that router
+		MapPort:    &zito.PortMap{UPnP: true, Gateway: "192.168.1.1"}, // UPnP, and NAT-PMP at that router
+		Obfuscated: true,                                              // a second port, the listen port plus one, for obfuscated peers
 	}
 	_ = cfg
 }
