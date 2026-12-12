@@ -20,10 +20,10 @@ and what a person sees.
 - **Careful with strangers.** A message from the network is checked before it is used, and a peer never sees a path of your machine.
 
 ```bash
-go get github.com/pomentum/zito@v0.1.0
+go get github.com/pomentum/zito@latest
 ```
 
-It needs Go 1.23. Version 0.1.0 is the first. A version below 1.0 may change its names, so pin the version you use. [Use](#use) shows the first calls.
+It needs Go 1.23. While the version is below 1.0, a release may change the names of the public packages, so pin the version you use. [Use](#use) shows the first calls.
 
 ## What it covers
 
@@ -46,7 +46,7 @@ feature, so this page makes no comparison with one.
 
 ## Status
 
-zito is early: version 0.1.0 is the first, and some parts are not proven on the real network.
+zito is early: its version is below 1.0, and some parts are not proven on the real network.
 [FEAT-0001](docs/features/FEAT-0001.md) says, requirement by requirement, what is built and how it was shown, and the
 [priorities](docs/adrs/priorities.md) say what is next.
 
