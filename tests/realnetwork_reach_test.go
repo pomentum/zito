@@ -5,13 +5,16 @@ import (
 	"errors"
 	"net"
 	"os"
+	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/pomentum/zito"
+	"github.com/pomentum/zito/proto"
 	"github.com/pomentum/zito/share"
 )
 
@@ -28,6 +31,8 @@ import (
 // clients the server proposed could be reached. It logs no address.
 type dialCount struct {
 	ok, failed atomic.Int64
+	codes      sync.Map     // the codes of the messages the server sent, and how many of each
+	candidates atomic.Int64 // the candidate parents the server named
 	lastErr    atomic.Value // the text of the last error, without the address
 }
 
@@ -44,8 +49,54 @@ func (d *dialCount) dial(ctx context.Context, addr string) (net.Conn, error) {
 		} else {
 			d.ok.Add(1)
 		}
+	} else if err == nil {
+		conn = &codeTee{Conn: conn, d: d}
 	}
 	return conn, err
+}
+
+// codeTee reads the frames the server sends and counts their codes, so that a run can say whether the server proposed parents.
+type codeTee struct {
+	net.Conn
+	d   *dialCount
+	buf []byte
+}
+
+func (c *codeTee) Read(p []byte) (int, error) {
+	n, err := c.Conn.Read(p)
+	c.buf = append(c.buf, p[:n]...)
+	for len(c.buf) >= 4 {
+		size := int(c.buf[0]) | int(c.buf[1])<<8 | int(c.buf[2])<<16 | int(c.buf[3])<<24
+		if size < 4 || size > 1<<24 {
+			c.buf = nil
+			break
+		}
+		if len(c.buf) < 4+size {
+			break
+		}
+		payload := c.buf[4 : 4+size]
+		if code, cerr := proto.Code(payload); cerr == nil {
+			v, _ := c.d.codes.LoadOrStore(code, new(atomic.Int64))
+			v.(*atomic.Int64).Add(1)
+			if code == proto.CodePossibleParents {
+				if ps, perr := proto.ParsePossibleParents(payload); perr == nil {
+					c.d.candidates.Add(int64(len(ps)))
+				}
+			}
+		}
+		c.buf = c.buf[4+size:]
+	}
+	return n, err
+}
+
+func (d *dialCount) seen() string {
+	var out []string
+	d.codes.Range(func(k, v any) bool {
+		out = append(out, strconv.Itoa(int(k.(uint32)))+"x"+strconv.FormatInt(v.(*atomic.Int64).Load(), 10))
+		return true
+	})
+	sort.Strings(out)
+	return strings.Join(out, " ")
 }
 
 func TestReachabilityOnTheRealSoulseekNetwork(t *testing.T) {
@@ -111,10 +162,32 @@ func TestReachabilityOnTheRealSoulseekNetwork(t *testing.T) {
 		t.Fatalf("no router forwarded the listen port in 30 s (%d refusals): R36 is not shown on this network", nf)
 	}
 
+	// say when the parent comes and goes, to the second
+	started := time.Now()
+	stopWatch := make(chan struct{})
+	watched := make(chan struct{})
+	go func() {
+		defer close(watched)
+		last, lastN := false, int64(0)
+		for {
+			select {
+			case <-stopWatch:
+				return
+			case <-time.After(time.Second):
+			}
+			st := s.Stats()
+			if st.HasParent != last || st.Parents != lastN {
+				t.Logf("+%.0f s: parent %v, joined %d times, %d searches reached this client so far", time.Since(started).Seconds(), st.HasParent, st.Parents, st.Seen)
+				last, lastN = st.HasParent, st.Parents
+			}
+		}
+	}()
+	defer func() { close(stopWatch); <-watched }()
+
 	// the clients the server proposes as parents are dialled in the first seconds after the login: say how that went
 	time.Sleep(20 * time.Second)
 	st0 := s.Stats()
-	t.Logf("in the first 20 s: %d connections to other users made and %d failed (last error: %v); parent %v (joined %d times), %d searches reached this client", dials.ok.Load(), dials.failed.Load(), dials.lastErr.Load(), st0.HasParent, st0.Parents, st0.Seen)
+	t.Logf("in the first 20 s: %d connections to other users made and %d failed (last error: %v); the server sent: %s; candidate parents named: %d; parent %v (joined %d times), %d searches reached this client", dials.ok.Load(), dials.failed.Load(), dials.lastErr.Load(), dials.seen(), dials.candidates.Load(), st0.HasParent, st0.Parents, st0.Seen)
 
 	// a search makes users connect to this client: those whose own port is closed to it are asked by the server to connect to this one
 	sctx, scancel := context.WithTimeout(ctx, 25*time.Second)
@@ -154,7 +227,7 @@ func TestReachabilityOnTheRealSoulseekNetwork(t *testing.T) {
 		}
 	}
 	st := s.Stats()
-	t.Logf("at the end: %d connections to other users made and %d failed", dials.ok.Load(), dials.failed.Load())
+	t.Logf("at the end: %d connections to other users made and %d failed; the server sent these codes (code x count): %s; candidate parents named: %d", dials.ok.Load(), dials.failed.Load(), dials.seen(), dials.candidates.Load())
 	t.Logf("R36 shown: the router forwarded %d port(s) for this client", n)
 	if st.Children > 0 {
 		t.Logf("R32 shown: %d clients took this one as their parent, and %d searches reached it", st.Children, st.Seen)
