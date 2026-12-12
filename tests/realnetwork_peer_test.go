@@ -4,22 +4,90 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"encoding/binary"
 	"encoding/hex"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/pomentum/zito"
+	"github.com/pomentum/zito/proto"
 	"github.com/pomentum/zito/share"
 )
+
+// sameMachine gives the Dial of the two sessions of this test, which run on one machine behind one router. A connection from one account to
+// the other goes to the public address the server saw, which a router that does not loop back never gives back to this machine, so it is
+// dialled at 127.0.0.1 instead, as a router that loops back would do. The public address comes from the login answer. The server and every
+// other user are dialled as always, so the search, the server's messages and the distributed network are the real ones.
+type sameMachine struct {
+	mu     sync.Mutex
+	public string
+}
+
+func (m *sameMachine) set(ip string) {
+	m.mu.Lock()
+	m.public = ip
+	m.mu.Unlock()
+}
+
+func (m *sameMachine) dial(ctx context.Context, addr string) (net.Conn, error) {
+	var d net.Dialer
+	if host, port, err := net.SplitHostPort(addr); err == nil && (port == "2234" || port == "2235") {
+		m.mu.Lock()
+		same := m.public != "" && host == m.public
+		m.mu.Unlock()
+		if same {
+			return d.DialContext(ctx, "tcp", net.JoinHostPort("127.0.0.1", port))
+		}
+	}
+	conn, err := d.DialContext(ctx, "tcp", addr)
+	if err != nil || addr != zito.DefaultServer {
+		return conn, err
+	}
+	return &loginTee{Conn: conn, m: m}, nil
+}
+
+// loginTee reads the server's answer to the login as it goes by, for the address it holds.
+type loginTee struct {
+	net.Conn
+	m    *sameMachine
+	buf  []byte
+	done bool
+}
+
+func (c *loginTee) Read(p []byte) (int, error) {
+	n, err := c.Conn.Read(p)
+	if !c.done && n > 0 {
+		c.buf = append(c.buf, p[:n]...)
+		if len(c.buf) >= 4 {
+			length := int(binary.LittleEndian.Uint32(c.buf))
+			switch {
+			case length > 1<<16:
+				c.done = true
+			case len(c.buf) >= 4+length:
+				c.done = true
+				if r, e := proto.ParseLoginResponse(c.buf[4 : 4+length]); e == nil && r.OK && r.IP != nil {
+					c.m.set(r.IP.String())
+				}
+			}
+			if c.done {
+				c.buf = nil
+			}
+		}
+	}
+	return n, err
+}
 
 // A run on the real Soulseek network of what one client does with another: browse, ask for user info, ask for a folder, and download a file
 // (FEAT-0001 R29 to R31). It needs two accounts the owner gives (ZITO_TEST_SOULSEEK_USER and _PASSWORD, ZITO_TEST_SOULSEEK_USER2 and _PASSWORD2)
 // and ZITO_TEST_SOULSEEK_PEER=1, and it makes no account. The first account shares one tiny file with a name nobody else has, and the second
-// finds it, browses the first, and downloads the file. Both listen, so a router that cannot forward ports, or two clients behind one
-// router that does not loop back, makes it fail: run the second account from another network when it does. The file is 49 bytes of text.
+// finds it, browses the first, and downloads the file. Both listen. The two accounts run on one machine, so a connection from one to the other is
+// dialled at 127.0.0.1 when it is for this machine's public address (see sameMachine), and a router that cannot forward ports still makes the
+// connections from other users fail. The file is 49 bytes of text.
 func TestPeersOnTheRealSoulseekNetwork(t *testing.T) {
 	user, pass := os.Getenv("ZITO_TEST_SOULSEEK_USER"), os.Getenv("ZITO_TEST_SOULSEEK_PASSWORD")
 	user2, pass2 := os.Getenv("ZITO_TEST_SOULSEEK_USER2"), os.Getenv("ZITO_TEST_SOULSEEK_PASSWORD2")
@@ -45,12 +113,13 @@ func TestPeersOnTheRealSoulseekNetwork(t *testing.T) {
 	if os.Getenv("ZITO_TEST_SOULSEEK_MAPPORT") == "1" {
 		mp = &zito.PortMap{UPnP: true, Gateway: os.Getenv("ZITO_TEST_SOULSEEK_GATEWAY"), Lease: 10 * time.Minute, Name: "zito test"}
 	}
-	a, err := zito.Open(ctx, zito.Config{Username: user, Password: pass, Listen: ":2234", MapPort: mp, Sharing: &zito.Sharing{Index: ix, Description: "zito test, safe to ignore"}})
+	same := &sameMachine{}
+	a, err := zito.Open(ctx, zito.Config{Username: user, Password: pass, Listen: ":2234", Dial: same.dial, MapPort: mp, Sharing: &zito.Sharing{Index: ix, Description: "zito test, safe to ignore"}})
 	if err != nil {
 		t.Fatalf("the first login: %v", err)
 	}
 	defer a.Close()
-	b, err := zito.Open(ctx, zito.Config{Username: user2, Password: pass2, Listen: ":2235", MapPort: mp})
+	b, err := zito.Open(ctx, zito.Config{Username: user2, Password: pass2, Listen: ":2235", Dial: same.dial, MapPort: mp})
 	if err != nil {
 		t.Fatalf("the second login: %v", err)
 	}
