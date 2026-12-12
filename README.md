@@ -2,16 +2,24 @@
 
 > **zito** */ziˈto/* — from Greek **ζητώ** (*zitó*): *to seek, search for, request.*
 
-A lightweight Go client library for the Soulseek peer-to-peer protocol.
+**zito is a Go library for the Soulseek network.** Your program imports it to log in, search, share files, browse other users and
+download from them. It has no window, no database and no dependency beyond the Go standard library.
 
-## Status
+Soulseek is a peer-to-peer network where people share files, mostly music, directly with each other. A program needs a client to join
+it, and zito is that client as a library. Your program keeps what is its own: the files it downloads, the folders it shares, its settings
+and what a person sees.
 
-Early, and not yet proven against the real network in every part. What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
+- **Small to use.** One call logs in, and one call searches. Sharing, browsing and downloading are a call each.
+- **Standard library only.** No other module and no cgo. It builds for Linux, macOS, Windows and FreeBSD.
+- **Nothing is done unasked.** A client that only searches opens no port. Sharing, port mapping, children and obfuscation each need a setting.
+- **Kind to the network.** Searches are spaced and kept, and a client that floods is the one the network bans, so zito limits its own answers.
+- **Careful with strangers.** A message from the network is checked before it is used, and a peer never sees a path of your machine.
 
-- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, joining the distributed network under a parent (in one run 3096 searches reached a client in 90 seconds, but in other runs the server named no parent or none joined: see [BUG-0005](docs/bugs/BUG-0005.md)), rooms, private messages, status changes, searches of a user and of a room, finding, browsing and downloading a file between two accounts, keeping a session open and logging in again after a cut or after the account logged in elsewhere, port mapping by UPnP on a real router, and dialling the obfuscated port of peers (14 of 15 answered).
-- **Shown only against stand-ins on one machine:** giving days of privileges, a wishlist search, taking children, port mapping by NAT-PMP, and obfuscated connections that peers open to this client (off unless asked for).
+```bash
+go get github.com/pomentum/zito@main
+```
 
-A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
+It needs Go 1.23. No version is tagged yet, so this takes the latest commit. [Use](#use) shows the first calls.
 
 ## What it covers
 
@@ -32,9 +40,23 @@ A client that shares gives the files of its index to any peer that asks, so shar
 [the architecture](docs/architecture.md) says how the library is put together. No other Go library for Soulseek was compared feature by
 feature, so this page makes no comparison with one.
 
+## Status
+
+zito is early. No version is tagged yet, and some parts are not proven on the real network.
+[FEAT-0001](docs/features/FEAT-0001.md) says, requirement by requirement, what is built and how it was shown, and the
+[priorities](docs/adrs/priorities.md) say what is next.
+
+| Where it was shown | What |
+|---|---|
+| On the real network | Login, the room list, user status and statistics, interests and recommendations, rooms, private messages and status changes. Searches of the network, of a user and of a room. Finding, browsing and downloading a file between two accounts. Keeping a session open and logging in again after a cut or after the account logged in elsewhere. Port mapping by UPnP on a real router. Dialling the obfuscated port of peers (14 of 15 answered). |
+| On the real network, but not every time | Joining the distributed network under a parent. In one run 3096 searches reached a client in 90 seconds. In other runs the server named no parent or none joined: see [BUG-0005](docs/bugs/BUG-0005.md). |
+| Against stand-ins on one machine only | Giving days of privileges, a wishlist search, taking children, port mapping by NAT-PMP, and obfuscated connections that peers open to this client (off unless asked for). |
+
+A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
+
 ## Use
 
-zito needs Go 1.23 and uses the standard library only. No version is tagged yet, so `go get github.com/pomentum/zito@main` gives a pseudo-version of a commit. It has three packages:
+zito has three packages:
 
 | Package | What it is |
 |---|---|
@@ -107,6 +129,7 @@ echo a password, and keeps a password out of every file and out of the output.
 
 | For | Read |
 |---|---|
+| All of it, by what you want to do | [`docs/README.md`](docs/README.md) |
 | Working on the repository, people and agents alike | [`docs/guide/development.md`](docs/guide/development.md), [`docs/guide/git.md`](docs/guide/git.md) |
 | How the library is put together, and what its API offers | [`docs/architecture.md`](docs/architecture.md) |
 | Why it is built as it is | [Architecture decisions](docs/adrs/README.md) |

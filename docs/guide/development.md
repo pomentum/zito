@@ -15,6 +15,7 @@ repeat them.
 |---|---|---|
 | `README.md` | The front door: what the project is, how to start it, and links into `docs/guide/` | |
 | `AGENTS.md`, `CLAUDE.md` | The hard rules for coding agents, and the guides a Claude Code session loads | |
+| `docs/README.md` | The index of the documentation: what to read to use the library, to understand why, and to work on it | |
 | `docs/guide/` | The guides: this one (local), the inherited [rules](rules.md), [git](git.md) and [writing](writing.md), the [overrides](overrides.md) and the [vocabulary](vocabulary.md) | [index](README.md) |
 | `docs/adrs/` | Architecture decision records, one file per decision, `ADR-NNNN.md` | [index and rules](../adrs/README.md) |
 | `docs/features/` | Feature records, `FEAT-NNNN.md`: what is built, its requirements, where it is in the code | [index and rules](../features/README.md) |
