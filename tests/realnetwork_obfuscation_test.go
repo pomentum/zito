@@ -62,6 +62,7 @@ func TestObfuscatedConnectionsOnTheRealSoulseekNetwork(t *testing.T) {
 		}
 	}
 	t.Logf("of %d users: %d dialled on an obfuscated port and %d of those answered, %d answered on a plain port, %d did not answer", len(users), dialled, answered, plain, silent)
+	t.Logf("connections accepted on this client's obfuscated port: %d (they need the port forwarded by hand)", s.Stats().ObfuscatedIn)
 	switch {
 	case dialled == 0:
 		t.Skip("no user who answered announced an obfuscated port that took a connection: nothing was shown")

@@ -7,7 +7,7 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ### Added
 
-- Obfuscated peer connections, off unless `Config.Obfuscated` is set: a second listener (`ObfuscatedListen`), its port told to the server, and the obfuscated port of a peer dialled first (FEAT-0001 R35 and R38, ADR-0006). The cipher is built from the steps and the worked example of one open-source client's documentation, and is shown against stand-ins only.
+- Obfuscated peer connections, off unless `Config.Obfuscated` is set: a second listener (`ObfuscatedListen`), its port told to the server, and the obfuscated port of a peer dialled first (FEAT-0001 R35 and R38, ADR-0006). The cipher is built from the steps and the worked example of one open-source client's documentation. Dialling the obfuscated port of real peers worked on the real network (14 of 15 answered), and the listener is shown against stand-ins only.
 - `proto.Keystream`, `Obfuscate` and `Deobfuscate`, `SetListenPortObfuscated`, and the obfuscation fields of `PeerAddress` and `ConnectToPeer`. `ParsePeerAddress` reads the obfuscated port at 16 or 32 bits.
 
 - Rooms, private messages, users, interests, privileges and the searches of one user, a room and a wishlist, with `Session.Events` for what the server pushes (FEAT-0001 R23 to R28 and R37, ADR-0005 part A).
