@@ -10,7 +10,7 @@ version = 1
 
 [[annotations]]
 path = "**"
-SPDX-FileCopyrightText = "2026 Pomentum"
+SPDX-FileCopyrightText = "2026 Pomentum (https://pomentum.dev)"
 SPDX-License-Identifier = "MIT"
 
 # To license an area of the project's own work differently, write an ADR first (rule lic.area-adr), add the licence's text to
