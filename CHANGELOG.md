@@ -5,6 +5,10 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-12
+
+The first release. A version below 1.0 may change the names of its public packages.
+
 ### Changed
 
 - `go.mod` names Go 1.23.0, the least that builds the library and its tests, where it named 1.27.1 (ADR-0001). CI still runs 1.27.1.

@@ -31,4 +31,4 @@ A flaw of the Soulseek protocol itself, or of the network's server, is not zito'
 
 ## Supported versions
 
-No version is released yet. Until one is, only the latest commit of `main` gets fixes. Once there are releases, the latest minor version gets them.
+Version 0.1.0 is the first release. The latest release and the latest commit of `main` get fixes. Once there are several minor versions, the latest one gets them.
