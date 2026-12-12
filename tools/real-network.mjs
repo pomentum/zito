@@ -12,7 +12,7 @@
 // password is not echoed). They go to the test process through its environment and nowhere else: not to a file, not to the command line, and
 // every line of output has them replaced by *** before it is shown or kept. The output is kept in .dev/real-network/ (git ignores it).
 // It makes no account. Close every other client of the accounts first: the server keeps one login for each.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, createWriteStream } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,10 +102,25 @@ function parse(argv) {
   return o;
 }
 
-function run(test, env, redact, log) {
+// The tests are built once, to a path that stays the same from one run to the next. `go test` builds each run into a new temporary folder, and
+// Windows Defender Firewall asks again, for each new program that listens, whether to let it through; a program at a path it has been told about
+// is not asked about again.
+function build(env) {
+  const exe = join(root, ".dev", "real-network", process.platform === "win32" ? "zito-real.test.exe" : "zito-real.test");
+  mkdirSync(dirname(exe), { recursive: true });
+  const r = spawnSync("go", ["test", "-c", "-o", exe, "./tests"], { cwd: root, env, encoding: "utf8" });
+  if (r.status !== 0) {
+    console.error("The tests did not build:");
+    console.error(r.stdout + r.stderr);
+    process.exit(2);
+  }
+  return exe;
+}
+
+function run(test, exe, env, redact, log) {
   return new Promise((resolve) => {
-    const args = ["test", "./tests", "-run", `^${test.name}$`, "-v", "-count=1", "-timeout", test.timeout];
-    const child = spawn("go", args, { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+    const args = ["-test.run", "^" + test.name + "$", "-test.v", "-test.count=1", "-test.timeout", test.timeout];
+    const child = spawn(exe, args, { cwd: join(root, "tests"), env, stdio: ["ignore", "pipe", "pipe"] });
     let status = "UNKNOWN";
     let pending = "";
     const out = (data) => {
@@ -123,7 +138,7 @@ function run(test, env, redact, log) {
     child.stdout.on("data", out);
     child.stderr.on("data", out);
     child.on("error", (e) => {
-      console.error(`go could not start: ${e.message}`);
+      console.error(`the tests could not start: ${e.message}`);
       resolve("ERROR");
     });
     child.on("close", () => {
@@ -173,6 +188,8 @@ async function main() {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, "-")}.log`);
   const log = createWriteStream(file);
+  const exe = build(env);
+  console.log("The tests are built to " + exe + ". If Windows asks whether to let it through, say yes for private networks: the first time only.");
   const results = [];
   for (const [i, n] of only.entries()) {
     const t = TESTS[n];
@@ -189,7 +206,7 @@ Waiting ${o.pause} s before the next login.`);
       delete e.ZITO_TEST_SOULSEEK_USER2;
       delete e.ZITO_TEST_SOULSEEK_PASSWORD2;
     }
-    results.push([n, await run(t, e, redact, log)]);
+    results.push([n, await run(t, exe, e, redact, log)]);
   }
   log.end();
   console.log("\nResult");
