@@ -83,7 +83,7 @@ A release is a git tag `vMAJOR.MINOR.PATCH`: the Go module proxy serves the libr
 5. Tag the commit `vX.Y.Z` and push the tag.
 6. Read the run of `release.yml`, and open the release it made.
 
-If the workflow stops, read its message, fix the cause, and push the tag again. Delete the tag first if it names the wrong commit.
+If the workflow stops, read its message, fix the cause, and push the tag again. Never move or delete a tag once the release exists or the Go module proxy may have it: publish the next version instead.
 
 ### Commit scopes
 
