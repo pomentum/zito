@@ -73,6 +73,14 @@ from a second account. A test never makes an account and never prints a password
 `127.0.0.1`, so that Windows does not ask to allow it through its firewall. The real-network test must be reachable, so it listens on
 all addresses (ports 2234 and 2235): on Windows it makes the firewall ask once, and the rule it leaves can be removed afterwards.
 
+### Repository settings
+
+The settings of `pomentum/zito` on GitHub, as set on 2026-12-12. The repository is public.
+
+- **Merging:** only merge commits are allowed. Rebase merging and squash merging are off, and a merged branch is deleted ([git.md](git.md), [git.no-rebase]).
+- **`main` is protected:** the jobs `check` and `vulnerabilities` must pass, one approving review is needed, and a review is dismissed when a new commit arrives. Open conversations must be resolved, and no one may force-push to `main` or delete it. The owner, as administrator, can still push to it.
+- **Private vulnerability reporting is on:** [SECURITY.md](../../SECURITY.md) points to it.
+
 ### Releases
 
 A release is a git tag `vMAJOR.MINOR.PATCH`: the Go module proxy serves the library from it, so nothing is built or uploaded. `release.yml` makes the GitHub release from the tag ([ADR-0007](../adrs/ADR-0007.md)). The owner approves each step that publishes.
