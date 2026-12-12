@@ -99,8 +99,9 @@ type Session struct {
 	closed        bool
 	err           error
 
-	parent atomic.Bool
-	tree   tree
+	parent    atomic.Bool // a search for a parent is under way, so that only one runs
+	hasParent atomic.Bool // a parent is joined, which Stats says
+	tree      tree
 
 	mapDone chan struct{} // closed when the port mapping has been removed; nil when none was asked
 
@@ -130,7 +131,7 @@ type Stats struct {
 
 // Stats says what the session has done so far.
 func (s *Session) Stats() Stats {
-	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.parent.Load(), Children: s.tree.count(), EventsDropped: s.dropped.Load(), ObfuscatedOut: s.obfOut.Load(), ObfuscatedIn: s.obfIn.Load()}
+	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.hasParent.Load(), Children: s.tree.count(), EventsDropped: s.dropped.Load(), ObfuscatedOut: s.obfOut.Load(), ObfuscatedIn: s.obfIn.Load()}
 }
 
 // Open connects to the server and logs in. It listens for peers only when Config.Listen is set. It returns an ErrLogin if the server refuses the account.
@@ -730,6 +731,7 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		_ = s.write(proto.HaveNoParent(false))
 		s.parents.Add(1)
 		s.tree.setParent(conn)
+		s.hasParent.Store(true)
 		for {
 			_ = conn.SetReadDeadline(time.Now().Add(parentIdle))
 			payload, err := proto.ReadFrame(conn)
@@ -738,6 +740,7 @@ func (s *Session) tryParents(parents []proto.Parent) {
 			}
 			s.fromParent(payload)
 		}
+		s.hasParent.Store(false)
 		s.tree.lostParent(s.cfg.Username)
 		release()
 		if s.ctx.Err() != nil {

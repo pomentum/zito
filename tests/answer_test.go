@@ -304,7 +304,7 @@ func TestTheLoginTellsTheServerTheBranchRootAndLevelAfterSayingThereIsNoParent(t
 	}
 }
 
-// FEAT-0001 R14, BUG-0004: a candidate parent that cannot be dialled is asked, through the server, to connect to this client, and then it is the
+// FEAT-0001 R14, BUG-0004, BUG-0007: a candidate parent that cannot be dialled is asked, through the server, to connect to this client, and then it is the
 // parent: the searches that come down from it are answered.
 func TestACandidateParentThatCannotBeDialledIsAskedThroughTheServerToConnect(t *testing.T) {
 	s, srv, c := open(t, &zito.Sharing{Index: demoIndex(t)}, "127.0.0.1:0")
@@ -319,6 +319,10 @@ func TestACandidateParentThatCannotBeDialledIsAskedThroughTheServerToConnect(t *
 		t.Fatalf("%q", u)
 	} else if k, _ := readStr(rest); k != "D" {
 		t.Fatalf("%q", k)
+	}
+	// until it connects there is no parent, though the library is looking for one
+	if s.Stats().HasParent {
+		t.Error("Stats says there is a parent while the candidate has not connected")
 	}
 	// the candidate connects to this client with the token, and is its parent from then on
 	pc, err := net.Dial("tcp", s.Addr())

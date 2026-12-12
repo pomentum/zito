@@ -5,6 +5,15 @@ under its own heading (`chore: release X.Y.Z`). A security fix says so.
 
 ## Unreleased
 
+### Fixed
+
+- `Stats().HasParent` was true while a search for a parent was under way, and after a parent went, until the list was tried: it is now true only while a parent is joined (BUG-0007, FEAT-0001 R14).
+
+### Changed
+
+- The README starts with an introduction and the badges, shows where each part was shown as a table, and names no version, so that it does not go stale. `docs/README.md` is a new index of the documentation.
+- CI: `actions/setup-go` is v7.1.0, which runs on Node 24, and the Go cache is off, since the module has no dependency.
+
 ## 0.1.0 - 2026-12-12
 
 The first release. A version below 1.0 may change the names of its public packages.
