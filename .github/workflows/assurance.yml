@@ -25,6 +25,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.1"
+          cache: false # the module has no dependency and no go.sum, so there is nothing to cache
 
       # the tests are in tests/ and reach the code through the public packages, so the code is named by -coverpkg
       - name: Tests, with coverage
@@ -74,6 +75,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.1"
+          cache: false # the module has no dependency and no go.sum, so there is nothing to cache
 
       # SBOM (CycloneDX 1.6) by tools/sbom.mjs, over `go list`; CBOM (CycloneDX 1.6) by tools/cbom.mjs, over the imports of src/. Neither file is kept in git.
       # The step fails on a file that is empty or has no components, so a run never publishes a hollow one.
@@ -117,6 +119,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.1"
+          cache: false # the module has no dependency and no go.sum, so there is nothing to cache
 
       # govulncheck, Go's own scanner of known vulnerabilities, pinned by version (go.sum of the Go tool chain checks the download). It reads
       # the module and the Go release it builds with against the Go vulnerability database. zito has no other module, so what it can
