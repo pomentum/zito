@@ -8,7 +8,7 @@ By [Pomentum](https://pomentum.dev).
 
 ## Status
 
-Early. The library logs in, searches, shares an index of files and answers the searches of others. It does not transfer a file yet: a client that shares tells the network what it has, and a peer that asks for one of those files gets nothing. Share only to try the search side of the network until that is built.
+Early. The library logs in, searches, joins rooms, sends messages, browses users, shares an index of files, answers the searches of others and transfers files. Rooms, messages and transfers are shown against stand-ins on one machine, and not yet on the real network (the records say which). A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
 What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
 
 ## What it covers

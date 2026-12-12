@@ -9,8 +9,7 @@ estimate, not a measurement) and what it waits on. A finished item leaves this l
 | # | Item | Advances | Effort | Waits on |
 |---|---|---|---|---|
 | 1 | Fix the billing of the `pomentum` account so that CI runs, and get one green run | ADR-0004 | 1 hour | the owner |
-| 2 | Accept ADR-0005, then build rooms, messages, users and the other searches | FEAT-0001 R23 to R28, R37 | days | the owner's acceptance |
-| 3 | Browsing, user info, and the transfer of a file | FEAT-0001 R29 to R31 | days | item 2 |
-| 4 | Children, keep-alive, `Keep`, obfuscation and port mapping | FEAT-0001 R32 to R36 | days | item 2 |
-| 5 | Prove an answer and a transfer end to end on the real network with a second account | ADR-0002, ADR-0005 | 1 hour | a second Soulseek account |
-| 6 | Tag a first version | ADR-0001 | 1 hour | the owner's approval, after items 1 and 5 |
+| 2 | Accept ADR-0005 once its built parts (A, B, C) are read | ADR-0005 | 1 hour | the owner |
+| 3 | Obfuscation, once a test vector or a peer that obfuscates is found | FEAT-0001 R35 | days | item 2 |
+| 4 | Prove an answer and a transfer end to end on the real network with a second account | ADR-0002, ADR-0005 | 1 hour | a second Soulseek account |
+| 5 | Tag a first version | ADR-0001 | 1 hour | the owner's approval, after items 1 and 4 |

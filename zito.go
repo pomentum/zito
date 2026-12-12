@@ -10,15 +10,52 @@ import (
 // DefaultServer is the Soulseek server's address.
 const DefaultServer = src.DefaultServer
 
+// ErrNoReply is a request the server did not answer in time.
+var ErrNoReply = src.ErrNoReply
+
 // ErrRelogged is the end of a session because the account logged in somewhere else: another program, or another copy of this one. A client that
 // logged in again at once would put the other out, and then be put out by it, so a caller waits.
 var ErrRelogged = src.ErrRelogged
 
+// ErrUploadFailed is an upload the user began and then said failed.
+var ErrUploadFailed = src.ErrUploadFailed
+
+// AdminMessage is a message from the server's admins.
+type AdminMessage = src.AdminMessage
+
+// CantCreateRoom is a room the server refused to make, because a private room of that name exists.
+type CantCreateRoom = src.CantCreateRoom
+
 // Config is what a session needs.
 type Config = src.Config
 
+// ErrDenied is an upload a user refused, with the reason the user gave: "File not shared.", "Cancelled", "Too many files".
+type ErrDenied = src.ErrDenied
+
 // ErrLogin is a login the server refused. Reason is what it said: INVALIDUSERNAME, INVALIDPASS, INVALIDVERSION.
 type ErrLogin = src.ErrLogin
+
+// Event is what the server tells this client without being asked, or what it tells again after a change. Session.Events delivers them. A
+// program reads the type of each: proto.RoomMessage, proto.UserJoined, proto.PrivateMessage, proto.UserStatus, proto.UserStats,
+// proto.RoomList, proto.RoomTickers, TickerAdded, TickerRemoved, UserLeft, GlobalRoomMessage, RoomMemberAdded, RoomMemberRemoved,
+// RoomOperatorAdded, RoomOperatorRemoved, MembershipGranted, MembershipRevoked, OperatorshipGranted, OperatorshipRevoked,
+// CantCreateRoom, AdminMessage, WishlistInterval, PrivilegedUsers, RoomPeople and Uploaded.
+type Event = src.Event
+
+// GlobalRoomMessage is a line of the global room's feed.
+type GlobalRoomMessage = src.GlobalRoomMessage
+
+// MembershipGranted and the three after it say this account became, or stopped being, a member or an operator of a private room.
+type MembershipGranted = src.MembershipGranted
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type MembershipRevoked = src.MembershipRevoked
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type OperatorshipGranted = src.OperatorshipGranted
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type OperatorshipRevoked = src.OperatorshipRevoked
 
 // Pacer spaces the searches a client sends, so that however many callers ask, the network sees a person's pace. A search waits for its turn
 // and is not refused: a gap between two, and a budget in a window.
@@ -26,6 +63,37 @@ type ErrLogin = src.ErrLogin
 // The network publishes no figure for what it bans, so these are the defaults of this client, chosen low, and the caller may change them.
 // A user typing searches by hand sends a few a minute.
 type Pacer = src.Pacer
+
+// PortMap asks the router to forward the listen port to this client, so that peers outside the home network can connect (ADR-0005 part D).
+// It is off unless Config.MapPort is set, and does nothing without Config.Listen.
+//
+// NAT-PMP (RFC 6886) is tried when Gateway is set: the library cannot read the default gateway from the system with the standard library, so
+// the program gives it. UPnP is tried after it, or alone, when UPnP is true: the router is found by a multicast search.
+type PortMap = src.PortMap
+
+// PortMapFailed is an event: no router forwarded the port, or a renewal failed. The library asks again.
+type PortMapFailed = src.PortMapFailed
+
+// PortMapped is an event: the router forwards a port to this client.
+type PortMapped = src.PortMapped
+
+// PrivilegedUsers are the users who have privileges.
+type PrivilegedUsers = src.PrivilegedUsers
+
+// RoomMemberAdded and the three after it are changes of a private room's members and operators.
+type RoomMemberAdded = src.RoomMemberAdded
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type RoomMemberRemoved = src.RoomMemberRemoved
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type RoomOperatorAdded = src.RoomOperatorAdded
+
+// The events that are not a type of proto: a line, a user or a room named, with what happened to it.
+type RoomOperatorRemoved = src.RoomOperatorRemoved
+
+// RoomPeople are the members or the operators of a private room.
+type RoomPeople = src.RoomPeople
 
 // Searches keeps what a search found for a while and lets callers that ask for the same search at once share one. An answer from the
 // network does not change within minutes, so a search asked again in that time costs the network nothing. A caller that joins a search under
@@ -46,9 +114,35 @@ type Sharing = src.Sharing
 // Stats is what a session has done with the searches of others, for a run that watches it.
 type Stats = src.Stats
 
+// TickerAdded is a ticker set in a room.
+type TickerAdded = src.TickerAdded
+
+// TickerRemoved is a ticker taken down in a room.
+type TickerRemoved = src.TickerRemoved
+
+// Uploaded is an event: an upload of this client's ended. Err is nil when the whole file went.
+type Uploaded = src.Uploaded
+
+// UserLeft is a user who left a room this client is in.
+type UserLeft = src.UserLeft
+
+// WishlistInterval is the time the server asks between two wishlist searches.
+type WishlistInterval = src.WishlistInterval
+
 // Excluded says whether a query holds a phrase the server drops. The server gives its list at login; a search that holds one of its phrases
 // is not sent, since it would only count against the client. A word the query excludes does not count.
 func Excluded(query string, phrases []string) bool { return src.Excluded(query, phrases) }
+
+// Keep opens a session and opens another each time it ends, until the context ends. open is called with each new session, in this goroutine,
+// and must not block: it starts what the program does with the session. Between two sessions Keep waits Config.RetryMin, then twice that,
+// up to Config.RetryMax, and starts again at RetryMin after a session that lasted a minute.
+//
+// Keep stops, and says why, when the context ends (its error), when the server refuses the login (an ErrLogin), when the account logged in
+// somewhere else (ErrRelogged: a client that logs in again would put the other one out, and be put out in turn), and when the program closes
+// the session itself (nil). It does not stop for a server that cannot be reached: that is what the waits are for.
+func Keep(ctx context.Context, cfg Config, open func(*Session)) error {
+	return src.Keep(ctx, cfg, open)
+}
 
 // Open connects to the server and logs in. It listens for peers only when Config.Listen is set. It returns an ErrLogin if the server refuses the account.
 func Open(ctx context.Context, cfg Config) (*Session, error) { return src.Open(ctx, cfg) }

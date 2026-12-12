@@ -187,3 +187,48 @@ func (ix *Index) snap() *snapshot {
 	}
 	return &snapshot{byName: map[string]int{}}
 }
+
+// Directory is a shared folder, as a peer that browses sees it: its virtual path, and the files in it, each named by its name in the folder.
+type Directory struct {
+	Path  string
+	Files []File
+}
+
+// Directories gives every folder that holds a shared file, in the order of their paths. A file's Name in a Directory is its name in the
+// folder, with no path. A folder with no file of its own is not listed.
+func (ix *Index) Directories() []Directory {
+	var out []Directory
+	idx := map[string]int{}
+	for _, it := range ix.snap().items { // the items are in the order of their names
+		cut := strings.LastIndex(it.file.Name, "\\")
+		dir, base := it.file.Name[:cut], it.file.Name[cut+1:]
+		i, ok := idx[dir]
+		if !ok {
+			i = len(out)
+			idx[dir] = i
+			out = append(out, Directory{Path: dir})
+		}
+		f := it.file
+		f.Name = base
+		out[i].Files = append(out[i].Files, f)
+	}
+	return out
+}
+
+// Contents gives the files that are directly in a folder, named by their name in the folder, or none if the folder holds no shared file.
+func (ix *Index) Contents(folder string) Directory {
+	folder = strings.TrimRight(folder, "\\")
+	d := Directory{Path: folder}
+	if folder == "" {
+		return d
+	}
+	for _, it := range ix.snap().items {
+		cut := strings.LastIndex(it.file.Name, "\\")
+		if it.file.Name[:cut] == folder {
+			f := it.file
+			f.Name = it.file.Name[cut+1:]
+			d.Files = append(d.Files, f)
+		}
+	}
+	return d
+}

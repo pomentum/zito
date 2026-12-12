@@ -16,7 +16,7 @@ import (
 
 // A run on the real Soulseek network, for the owner, of what the client does when it shares (ADR-0002). It puts a few files of a
 // folder this test makes, with a name nobody else has, in front of the real network, so it runs only when the owner asks for it twice: the
-// account, and ZITO_TEST_SOULSEEK_SHARE=1. It makes no account, sends no file (the client has no transfer), and removes its folder.
+// account, and ZITO_TEST_SOULSEEK_SHARE=1. It makes no account, and removes its folder. The client does serve a file of the index to a peer that asks, so the three files are tiny and say they are a demo.
 //
 // With a second account (ZITO_TEST_SOULSEEK_USER2 and _PASSWORD2) it also searches for the demo name from that account and checks that the
 // first one answers. Without one it can show that the client joined the distributed network and what reached it, not that an answer arrived.

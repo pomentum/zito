@@ -32,6 +32,13 @@ type Config struct {
 	Dial func(ctx context.Context, addr string) (net.Conn, error)
 	// LoginWait is how long the server has to take the login, 20 s when 0.
 	LoginWait time.Duration
+	// PingEvery is how often the server is pinged while the session is open, 1 minute when 0, and never faster than every second: the server
+	// asks no more often than a minute of a client.
+	PingEvery time.Duration
+	// RetryMin and RetryMax bound the wait of Keep before it opens a session again: 5 seconds and 5 minutes when 0. The wait doubles each time.
+	RetryMin, RetryMax time.Duration
+	// MapPort, if set, asks the router to forward the listen port to this client (NAT-PMP and UPnP). It needs Listen.
+	MapPort *PortMap
 }
 
 // ErrLogin is a login the server refused. Reason is what it said: INVALIDUSERNAME, INVALIDPASS, INVALIDVERSION.
@@ -66,15 +73,29 @@ type Session struct {
 	deliv chan struct{}
 	scans chan struct{}
 
-	mu       sync.Mutex
-	searches map[uint32]chan proto.SearchResponse
-	addrs    map[string][]chan proto.PeerAddress
-	pending  map[uint32][]byte // answers waiting for a peer to connect to us
-	excluded []string
-	closed   bool
-	err      error
+	mu         sync.Mutex
+	searches   map[uint32]chan proto.SearchResponse
+	waiters    map[waitKey][]chan any
+	awaited    map[uint32]chan handoff // connections a peer was asked to open, by the token it names
+	fileWait   map[uint32]chan handoff // file connections a download waits for, by transfer token
+	uploadWait map[uint32]*uploadReply
+	downloads  map[string]*download
+	up         uploadState
+	addrs      map[string][]chan proto.PeerAddress
+	pending    map[uint32][]byte // answers waiting for a peer to connect to us
+	excluded   []string
+	closed     bool
+	err        error
 
 	parent atomic.Bool
+	tree   tree
+
+	mapDone chan struct{} // closed when the port mapping has been removed; nil when none was asked
+
+	events                 chan Event
+	dropped                atomic.Int64
+	wishlist               atomic.Int64 // the server's time between wishlist searches, in nanoseconds
+	parentMin, parentRatio atomic.Uint32
 
 	seen, answered, failed, parents atomic.Int64
 }
@@ -86,11 +107,14 @@ type Stats struct {
 	Failed    int64 // answers that could not be sent
 	Parents   int64 // times a parent in the distributed network was joined
 	HasParent bool
+	Children  int // clients that take this one as their parent
+	// EventsDropped is how many events were lost because the program read them too slowly.
+	EventsDropped int64
 }
 
 // Stats says what the session has done so far.
 func (s *Session) Stats() Stats {
-	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.parent.Load()}
+	return Stats{Seen: s.seen.Load(), Answered: s.answered.Load(), Failed: s.failed.Load(), Parents: s.parents.Load(), HasParent: s.parent.Load(), Children: s.tree.count(), EventsDropped: s.dropped.Load()}
 }
 
 // Open connects to the server and logs in. It listens for peers only when Config.Listen is set. It returns an ErrLogin if the server refuses the account.
@@ -111,10 +135,15 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 	if err != nil {
 		return nil, fmt.Errorf("could not reach the Soulseek server: %w", err)
 	}
+	if tc, ok := srv.(*net.TCPConn); ok {
+		// a server that vanished with no word (a cable, a router) is found by the system, which ends the read below
+		_ = tc.SetKeepAlive(true)
+		_ = tc.SetKeepAlivePeriod(30 * time.Second)
+	}
 	runCtx, stop := context.WithCancel(context.WithoutCancel(ctx)) // the login outlives the call that opened it
 	s := &Session{cfg: cfg, ctx: runCtx, stop: stop, srv: srv,
 		slots: make(chan struct{}, maxPeers), deliv: make(chan struct{}, maxDeliveries), scans: make(chan struct{}, maxScans),
-		searches: map[uint32]chan proto.SearchResponse{}, addrs: map[string][]chan proto.PeerAddress{}, pending: map[uint32][]byte{}}
+		searches: map[uint32]chan proto.SearchResponse{}, waiters: map[waitKey][]chan any{}, awaited: map[uint32]chan handoff{}, fileWait: map[uint32]chan handoff{}, uploadWait: map[uint32]*uploadReply{}, downloads: map[string]*download{}, events: make(chan Event, eventBuffer), addrs: map[string][]chan proto.PeerAddress{}, pending: map[uint32][]byte{}}
 
 	fail := func(err error) (*Session, error) {
 		s.Close()
@@ -155,14 +184,19 @@ func Open(ctx context.Context, cfg Config) (*Session, error) {
 		proto.SetListenPort(port),
 		proto.SetStatus(proto.StatusOnline),
 		proto.SharedFoldersFiles(uint32(folders), uint32(files)),
-		proto.AcceptChildren(false),
+		proto.AcceptChildren(s.childLimit() > 0),
 		proto.HaveNoParent(true),
 	} {
 		if err := s.write(m); err != nil {
 			return fail(fmt.Errorf("the login was not completed: %w", err))
 		}
 	}
+	if cfg.MapPort != nil && s.ln != nil {
+		s.mapDone = make(chan struct{})
+		go s.mapPort(int(port))
+	}
 	go s.readServer()
+	go s.pingServer()
 	return s, nil
 }
 
@@ -191,7 +225,15 @@ func (s *Session) Err() error {
 func (s *Session) Done() <-chan struct{} { return s.ctx.Done() }
 
 // Close ends the session: the connection to the server, the listener and every connection to a peer.
-func (s *Session) Close() { s.end(nil) }
+func (s *Session) Close() {
+	s.end(nil)
+	if s.mapDone != nil {
+		select { // the router is told to drop the mapping before Close returns, for a few seconds at most
+		case <-s.mapDone:
+		case <-time.After(removeWait + time.Second):
+		}
+	}
+}
 
 func (s *Session) end(err error) {
 	s.mu.Lock()
@@ -203,6 +245,7 @@ func (s *Session) end(err error) {
 	s.err = err
 	chans := s.searches
 	s.searches = map[uint32]chan proto.SearchResponse{}
+	close(s.events) // under the lock push takes: nothing is sent on it after
 	s.mu.Unlock()
 	s.stop()
 	s.srv.Close()
@@ -232,6 +275,11 @@ func (s *Session) write(b []byte) error {
 // Search sends a search and gives the answers that come back, until the context ends, when the channel is closed. A search that holds a
 // phrase the server drops is not sent, and says so.
 func (s *Session) Search(ctx context.Context, query string, token uint32) (<-chan proto.SearchResponse, error) {
+	return s.startSearch(ctx, query, token, func(q string) []byte { return proto.Search(token, q) })
+}
+
+// startSearch words the query, takes the token, sends the frame the maker builds from the worded query, and gives the answers.
+func (s *Session) startSearch(ctx context.Context, query string, token uint32, frame func(q string) []byte) (<-chan proto.SearchResponse, error) {
 	q := Query(query)
 	if q == "" {
 		return nil, errors.New("the search has no word in it")
@@ -251,7 +299,7 @@ func (s *Session) Search(ctx context.Context, query string, token uint32) (<-cha
 	}
 	s.searches[token] = ch
 	s.mu.Unlock()
-	if err := s.write(proto.Search(token, q)); err != nil {
+	if err := s.write(frame(q)); err != nil {
 		s.drop(token)
 		return nil, err
 	}
@@ -331,12 +379,20 @@ func (s *Session) readServer() {
 			if p, err := proto.ParsePossibleParents(payload); err == nil {
 				go s.tryParents(p)
 			}
+		case proto.CodeEmbeddedMessage:
+			if inner, err := proto.ParseEmbedded(payload); err == nil {
+				s.fromParent(inner)
+			}
+		case proto.CodeResetDistributed:
+			s.tree.reset()
 		case proto.CodeExcludedSearchPhrases:
 			if p, err := proto.ParseExcludedSearchPhrases(payload); err == nil {
 				s.mu.Lock()
 				s.excluded = p
 				s.mu.Unlock()
 			}
+		default:
+			s.dispatch(code, payload)
 		}
 	}
 }
@@ -401,7 +457,12 @@ func (s *Session) peerIn(conn net.Conn) {
 	if !ok {
 		return
 	}
-	defer release()
+	kept := false // a connection handed to a transfer is released by it
+	defer func() {
+		if !kept {
+			release()
+		}
+	}()
 	_ = conn.SetReadDeadline(time.Now().Add(30 * time.Second))
 	payload, err := proto.ReadFrame(conn)
 	if err != nil {
@@ -421,19 +482,30 @@ func (s *Session) peerIn(conn net.Conn) {
 			_, _ = conn.Write(raw)
 			return
 		}
-		// not an answer this client is waiting to send: the peer has results for a search, over a connection the server asked for
-		s.readPeer(conn)
+		if s.claim(in.Token, handoff{conn: conn, release: release}) {
+			kept = true // a connection this client asked the server for: whoever asked has it now
+			return
+		}
+		// not an answer this client is waiting to send, and not one it asked for: the peer has results for a search, over a connection
+		// the server asked for
+		s.servePeer(&peerConn{Conn: conn}, "", peerIdle)
 		return
 	}
-	if in.Kind == "P" {
-		s.readPeer(conn)
+	switch in.Kind {
+	case "P":
+		s.servePeer(&peerConn{Conn: conn}, in.Username, peerIdle)
+	case "F":
+		if s.acceptFile(conn, release) {
+			kept = true
+		}
+	case "D":
+		s.serveChild(conn)
 	}
-	// a connection for a file or for the distributed network is not taken: this client serves no file yet and takes no children
 }
 
 // connectOut opens a connection the server asked for, because a peer could not reach this client.
 func (s *Session) connectOut(c proto.ConnectToPeer) {
-	if c.Kind != "P" || c.Port <= 0 || c.Port > 65535 {
+	if (c.Kind != "P" && c.Kind != "F") || c.Port <= 0 || c.Port > 65535 {
 		return
 	}
 	if !reachable(c.IP) {
@@ -451,28 +523,20 @@ func (s *Session) connectOut(c proto.ConnectToPeer) {
 		return
 	}
 	release := s.attach(conn, free)
-	defer release()
 	_ = conn.SetWriteDeadline(time.Now().Add(dialWait))
 	if _, err := conn.Write(proto.PierceFirewall(c.Token)); err != nil {
+		release()
 		return
 	}
-	s.readPeer(conn)
-}
-
-// readPeer reads what a peer sends on a connection of messages: the answers to this client's searches. Nothing else is served.
-func (s *Session) readPeer(conn net.Conn) {
-	for {
-		_ = conn.SetReadDeadline(time.Now().Add(peerIdle))
-		payload, err := proto.ReadFrame(conn)
-		if err != nil {
-			return
+	if c.Kind == "F" {
+		// the uploader sends the transfer token next, and the download that waits for it takes the connection
+		if !s.acceptFile(conn, release) {
+			release()
 		}
-		if code, err := proto.Code(payload); err == nil && code == proto.CodeSearchResponse && s.searching() {
-			if r, err := proto.ParseSearchResponse(payload); err == nil {
-				s.deliver(r)
-			}
-		}
+		return
 	}
+	defer release()
+	s.servePeer(&peerConn{Conn: conn}, c.Username, peerIdle)
 }
 
 // answer sends the answer to a search of another user, if there is one to send, without holding up whoever read the search.
@@ -614,16 +678,16 @@ func (s *Session) tryParents(parents []proto.Parent) {
 		}
 		_ = s.write(proto.HaveNoParent(false))
 		s.parents.Add(1)
+		s.tree.setParent(conn)
 		for {
 			_ = conn.SetReadDeadline(time.Now().Add(peerIdle))
 			payload, err := proto.ReadFrame(conn)
 			if err != nil {
 				break
 			}
-			if r, isSearch, err := proto.ParseDistributedSearch(payload); err == nil && isSearch {
-				s.answer(r)
-			}
+			s.fromParent(payload)
 		}
+		s.tree.lostParent(s.cfg.Username)
 		release()
 		if s.ctx.Err() == nil {
 			_ = s.write(proto.HaveNoParent(true))
@@ -637,4 +701,26 @@ func (s *Session) tryParents(parents []proto.Parent) {
 // does not want zito to dial this machine gives Config.Dial one that refuses it.
 func reachable(ip net.IP) bool {
 	return ip != nil && !ip.IsUnspecified() && !ip.IsMulticast()
+}
+
+// pingServer sends ServerPing while the session is open. A write that fails ends the session, so a program that waits on Done opens another.
+func (s *Session) pingServer() {
+	every := s.cfg.PingEvery
+	if every <= 0 {
+		every = time.Minute
+	}
+	every = max(every, time.Second)
+	tick := time.NewTicker(every)
+	defer tick.Stop()
+	for {
+		select {
+		case <-tick.C:
+			if err := s.write(proto.ServerPing()); err != nil && s.ctx.Err() == nil {
+				s.end(fmt.Errorf("the Soulseek server could not be pinged: %w", err))
+				return
+			}
+		case <-s.ctx.Done():
+			return
+		}
+	}
 }

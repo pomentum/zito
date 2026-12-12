@@ -25,12 +25,46 @@ const AttrVBR = src.AttrVBR
 
 const CodeAcceptChildren = src.CodeAcceptChildren
 
+const CodeAddRoomMember = src.CodeAddRoomMember
+
+const CodeAddRoomOperator = src.CodeAddRoomOperator
+
+const CodeAddThingIHate = src.CodeAddThingIHate
+
+const CodeAddThingILike = src.CodeAddThingILike
+
+const CodeAdminMessage = src.CodeAdminMessage
+
+const CodeCancelRoomMembership = src.CodeCancelRoomMembership
+
+const CodeCancelRoomOwnership = src.CodeCancelRoomOwnership
+
+const CodeCantCreateRoom = src.CodeCantCreateRoom
+
+const CodeChangePasswordResponse = src.CodeChangePasswordResponse
+
+const CodeCheckPrivileges = src.CodeCheckPrivileges
+
 const CodeConnectToPeer = src.CodeConnectToPeer
+
+const CodeDistributedBranchLvl = src.CodeDistributedBranchLvl
+
+const CodeDistributedBranchRoot = src.CodeDistributedBranchRoot
+
+const CodeDistributedChildDepth = src.CodeDistributedChildDepth
 
 const CodeDistributedEmbedded = src.CodeDistributedEmbedded
 
+// The other codes of the distributed network, one byte each, and the server's two messages about it.
+const CodeDistributedPing = src.CodeDistributedPing
+
 // The codes of the distributed messages, one byte each.
 const CodeDistributedSearch = src.CodeDistributedSearch
+
+// the server's message to a branch root: a distributed message inside
+const CodeEmbeddedMessage = src.CodeEmbeddedMessage
+
+const CodeEnableRoomInvitations = src.CodeEnableRoomInvitations
 
 // CodeExcludedSearchPhrases is the server's list of phrases it drops from a search.
 const CodeExcludedSearchPhrases = src.CodeExcludedSearchPhrases
@@ -38,14 +72,53 @@ const CodeExcludedSearchPhrases = src.CodeExcludedSearchPhrases
 // CodeFileSearch is a server message: from the client it carries a token and a query, from the server a user name, a token and a query.
 const CodeFileSearch = src.CodeFileSearch
 
+const CodeFolderContents = src.CodeFolderContents
+
+const CodeFolderContentsRequest = src.CodeFolderContentsRequest
+
 // The codes of the messages in this package.
 // CodeGetPeerAddress is a server message, both ways.
 const CodeGetPeerAddress = src.CodeGetPeerAddress
 
+// The codes of the peer messages in this file. A peer message has a four-byte code after its length.
+const CodeGetShareFileList = src.CodeGetShareFileList
+
+const CodeGetUserStats = src.CodeGetUserStats
+
+const CodeGetUserStatus = src.CodeGetUserStatus
+
+const CodeGivePrivileges = src.CodeGivePrivileges
+
+const CodeGlobalRecommendations = src.CodeGlobalRecommendations
+
+const CodeGlobalRoomMessage = src.CodeGlobalRoomMessage
+
 const CodeHaveNoParent = src.CodeHaveNoParent
+
+const CodeItemRecommendations = src.CodeItemRecommendations
+
+const CodeItemSimilarUsers = src.CodeItemSimilarUsers
+
+const CodeJoinGlobalRoom = src.CodeJoinGlobalRoom
+
+const CodeJoinRoom = src.CodeJoinRoom
+
+const CodeLeaveGlobalRoom = src.CodeLeaveGlobalRoom
+
+const CodeLeaveRoom = src.CodeLeaveRoom
 
 // The codes of the server messages in this file.
 const CodeLogin = src.CodeLogin
+
+const CodeMessageAcked = src.CodeMessageAcked
+
+const CodeMessageUser = src.CodeMessageUser
+
+const CodeMessageUsers = src.CodeMessageUsers
+
+const CodeParentMinSpeed = src.CodeParentMinSpeed
+
+const CodeParentSpeedRatio = src.CodeParentSpeedRatio
 
 // CodePeerInit is the one-byte code of the first message a client sends on a connection it opened to a peer.
 const CodePeerInit = src.CodePeerInit
@@ -53,19 +126,111 @@ const CodePeerInit = src.CodePeerInit
 // CodePierceFirewall is the one-byte code of PierceFirewall.
 const CodePierceFirewall = src.CodePierceFirewall
 
+const CodePlaceInQueue = src.CodePlaceInQueue
+
+const CodePlaceInQueueRequest = src.CodePlaceInQueueRequest
+
 const CodePossibleParents = src.CodePossibleParents
+
+const CodePrivilegedUsers = src.CodePrivilegedUsers
+
+const CodeQueueUpload = src.CodeQueueUpload
+
+const CodeRecommendations = src.CodeRecommendations
 
 // CodeRelogged is the server telling this client that its account logged in somewhere else. It has no fields.
 const CodeRelogged = src.CodeRelogged
 
+const CodeRemoveRoomMember = src.CodeRemoveRoomMember
+
+const CodeRemoveRoomOperator = src.CodeRemoveRoomOperator
+
+const CodeRemoveThingIHate = src.CodeRemoveThingIHate
+
+const CodeRemoveThingILike = src.CodeRemoveThingILike
+
+// the server's order to drop the parent and every child
+const CodeResetDistributed = src.CodeResetDistributed
+
+const CodeRoomList = src.CodeRoomList
+
+const CodeRoomMembers = src.CodeRoomMembers
+
+const CodeRoomMembershipGranted = src.CodeRoomMembershipGranted
+
+const CodeRoomMembershipRevoked = src.CodeRoomMembershipRevoked
+
+const CodeRoomOperators = src.CodeRoomOperators
+
+const CodeRoomOperatorshipGranted = src.CodeRoomOperatorshipGranted
+
+const CodeRoomOperatorshipRevoked = src.CodeRoomOperatorshipRevoked
+
+const CodeRoomSearch = src.CodeRoomSearch
+
+const CodeRoomTickerAdded = src.CodeRoomTickerAdded
+
+const CodeRoomTickerRemoved = src.CodeRoomTickerRemoved
+
+const CodeRoomTickers = src.CodeRoomTickers
+
+// The codes of the server messages about rooms.
+const CodeSayChatroom = src.CodeSayChatroom
+
 // CodeSearchResponse is a peer message.
 const CodeSearchResponse = src.CodeSearchResponse
 
+const CodeSendUploadSpeed = src.CodeSendUploadSpeed
+
+const CodeServerPing = src.CodeServerPing
+
 const CodeSetListenPort = src.CodeSetListenPort
+
+const CodeSetRoomTicker = src.CodeSetRoomTicker
 
 const CodeSetStatus = src.CodeSetStatus
 
+const CodeSharedFileList = src.CodeSharedFileList
+
 const CodeSharedFoldersFiles = src.CodeSharedFoldersFiles
+
+const CodeSimilarUsers = src.CodeSimilarUsers
+
+const CodeTransferRequest = src.CodeTransferRequest
+
+const CodeTransferResponse = src.CodeTransferResponse
+
+const CodeUnwatchUser = src.CodeUnwatchUser
+
+const CodeUploadDenied = src.CodeUploadDenied
+
+const CodeUploadFailed = src.CodeUploadFailed
+
+const CodeUserInfo = src.CodeUserInfo
+
+const CodeUserInfoRequest = src.CodeUserInfoRequest
+
+const CodeUserInterests = src.CodeUserInterests
+
+const CodeUserJoinedRoom = src.CodeUserJoinedRoom
+
+const CodeUserLeftRoom = src.CodeUserLeftRoom
+
+const CodeUserSearch = src.CodeUserSearch
+
+// The codes of the server messages about users, private messages, interests, privileges and the other searches.
+const CodeWatchUser = src.CodeWatchUser
+
+const CodeWishlistInterval = src.CodeWishlistInterval
+
+const CodeWishlistSearch = src.CodeWishlistSearch
+
+// The directions of a transfer, as the protocol numbers them.
+// from a peer
+const DirectionDownload = src.DirectionDownload
+
+// to a peer
+const DirectionUpload = src.DirectionUpload
 
 // MaxAttributes is the most attributes read for one file.
 const MaxAttributes = src.MaxAttributes
@@ -77,14 +242,53 @@ const MaxFiles = src.MaxFiles
 // MaxFrame is the longest message read, in bytes after its length.
 const MaxFrame = src.MaxFrame
 
+// MaxItems is the most entries read in one list of a message: users of a room, rooms, recommendations.
+const MaxItems = src.MaxItems
+
+// The limits on a list of shared files, which is much longer than an answer to a search.
+// MaxListFiles is the most files read in a list of shared files or a folder's contents, all folders together.
+const MaxListFiles = src.MaxListFiles
+
 // MaxParents is the most parents read from one message.
 const MaxParents = src.MaxParents
 
 // MaxPhrases is the most phrases read from one message.
 const MaxPhrases = src.MaxPhrases
 
+// MaxPicture is the longest picture read in a user's info.
+const MaxPicture = src.MaxPicture
+
 // MaxString is the longest string read.
 const MaxString = src.MaxString
+
+const PermissionEveryone = src.PermissionEveryone
+
+// Permission says who may upload to a user, as a user's info states it.
+const PermissionNoOne = src.PermissionNoOne
+
+const PermissionPermitted = src.PermissionPermitted
+
+const PermissionUsersList = src.PermissionUsersList
+
+const ReasonCancelled = src.ReasonCancelled
+
+const ReasonComplete = src.ReasonComplete
+
+// The reasons the protocol gives for a refusal.
+const ReasonNotShared = src.ReasonNotShared
+
+const ReasonQueued = src.ReasonQueued
+
+const ReasonReadError = src.ReasonReadError
+
+const ReasonShutdown = src.ReasonShutdown
+
+const ReasonTooMany = src.ReasonTooMany
+
+const StatusAway = src.StatusAway
+
+// The statuses of a user.
+const StatusOffline = src.StatusOffline
 
 // StatusOnline is the status a client sets once it is logged in.
 const StatusOnline = src.StatusOnline
@@ -103,17 +307,38 @@ var ErrShort = src.ErrShort
 // Attribute is one fact about a file's sound: its code and its value.
 type Attribute = src.Attribute
 
+// Branch is what a parent says of its place in the tree.
+type Branch = src.Branch
+
 // ConnectToPeer is the server telling this client that a user asks it to connect to them.
 type ConnectToPeer = src.ConnectToPeer
 
+// Denied is a request to upload that a peer refused.
+type Denied = src.Denied
+
+// Directory is a folder of shared files. In a list the files are named by their name in the folder, not by a path.
+type Directory = src.Directory
+
 // File is a file in an answer to a search.
 type File = src.File
+
+// FolderContents is the answer to FolderContentsRequest: the folder and the folders under it that the peer lists.
+type FolderContents = src.FolderContents
 
 // IncomingSearch is a search another user made, as the server passes it on.
 type IncomingSearch = src.IncomingSearch
 
 // Init is the first message a peer sends on a connection to this client: PeerInit, or PierceFirewall.
 type Init = src.Init
+
+// Interests is what a user likes and hates.
+type Interests = src.Interests
+
+// ItemRecommendations are the items the server recommends beside one item.
+type ItemRecommendations = src.ItemRecommendations
+
+// ItemUsers are the users who like an item.
+type ItemUsers = src.ItemUsers
 
 // LoginResponse is the server's answer to Login.
 type LoginResponse = src.LoginResponse
@@ -124,11 +349,106 @@ type Parent = src.Parent
 // PeerAddress is the server's answer to GetPeerAddress.
 type PeerAddress = src.PeerAddress
 
+// PrivateMessage is a private message from a user. New is false when the server sends again a message not yet acknowledged.
+type PrivateMessage = src.PrivateMessage
+
+// QueuePlace is where a file is in a peer's queue.
+type QueuePlace = src.QueuePlace
+
+// RatedUser is a user the server says is like this client's, with a rating.
+type RatedUser = src.RatedUser
+
+// Recommendations are the items the server recommends, and those it advises against.
+type Recommendations = src.Recommendations
+
+// RoomCount is a room with the number of users in it.
+type RoomCount = src.RoomCount
+
+// RoomList is the rooms the server lists: the public ones, the private ones this account owns, the other private ones it is a member of,
+// and those it operates.
+type RoomList = src.RoomList
+
+// RoomMessage is a line said in a room. In the global room the Room is the room the line was said in.
+type RoomMessage = src.RoomMessage
+
+// RoomPeople are the members or the operators of a private room.
+type RoomPeople = src.RoomPeople
+
+// RoomState is what the server says when this client joins a room. Owner and Operators are set for a private room.
+type RoomState = src.RoomState
+
+// RoomTicker is one user's ticker in a room, set or, with empty Text, removed.
+type RoomTicker = src.RoomTicker
+
+// RoomTickers are the tickers of a room the client joined.
+type RoomTickers = src.RoomTickers
+
+// RoomUser is a user of a room, with what the server says of them.
+type RoomUser = src.RoomUser
+
+// RoomUserEvent is a user named beside a room: one who left it, or one added to or removed from a private room's members or operators.
+type RoomUserEvent = src.RoomUserEvent
+
+// Scored is an item with the number of users who recommend it, which is negative for what is not recommended.
+type Scored = src.Scored
+
 // SearchResponse is what a peer answers to a search.
 type SearchResponse = src.SearchResponse
 
+// SharedFileList is what a peer shares: its folders, and the folders it keeps private.
+type SharedFileList = src.SharedFileList
+
+// Ticker is the line a user shows at the top of a room.
+type Ticker = src.Ticker
+
+// TransferRequest is the message that opens a transfer. The uploader sends it with DirectionUpload and the size of the file.
+type TransferRequest = src.TransferRequest
+
+// TransferResponse is the answer to a TransferRequest. When Allowed is false, Reason says why. A peer that answers a request to download
+// from it adds the file's size.
+type TransferResponse = src.TransferResponse
+
+// UserInfo is what a user says of themselves to a peer that asks.
+type UserInfo = src.UserInfo
+
+// UserJoined is a user who joined a room this client is in.
+type UserJoined = src.UserJoined
+
+// UserStats is what the server says of a user's sharing.
+type UserStats = src.UserStats
+
+// UserStatus is a user's status, as the server answers GetUserStatus or tells it of a user this client watches.
+type UserStatus = src.UserStatus
+
+// Watched is the server's answer to WatchUser. When the user does not exist, only Username and Exists=false are set.
+type Watched = src.Watched
+
 // AcceptChildren tells the server whether this client takes other clients as its children in the distributed network.
 func AcceptChildren(accept bool) []byte { return src.AcceptChildren(accept) }
+
+// The messages that manage a private room. The owner and the operators of a room send them, and the server sends the same to the room.
+func AddRoomMember(room string, username string) []byte { return src.AddRoomMember(room, username) }
+
+func AddRoomOperator(room string, username string) []byte { return src.AddRoomOperator(room, username) }
+
+func AddThingIHate(item string) []byte { return src.AddThingIHate(item) }
+
+// AddThingILike, RemoveThingILike, AddThingIHate and RemoveThingIHate change this client's interests.
+func AddThingILike(item string) []byte { return src.AddThingILike(item) }
+
+// BranchLevel is the first message to a child: the sender's level in the tree, 0 for a root. The child's own level is one more.
+func BranchLevel(level uint32) []byte { return src.BranchLevel(level) }
+
+// BranchRoot names the root of the sender's branch. It follows BranchLevel when the level is not 0.
+func BranchRoot(root string) []byte { return src.BranchRoot(root) }
+
+// CancelRoomMembership leaves a private room for good, and CancelRoomOwnership gives up a private room this account owns.
+func CancelRoomMembership(room string) []byte { return src.CancelRoomMembership(room) }
+
+func CancelRoomOwnership(room string) []byte { return src.CancelRoomOwnership(room) }
+
+// CheckPrivilegesRequest asks how much time of privileges this account has.
+func CheckPrivilegesRequest() []byte { return src.CheckPrivilegesRequest() }
 
 // Code reads the code of a server message or of a peer message, which is the first four bytes after the length.
 func Code(payload []byte) (uint32, error) { return src.Code(payload) }
@@ -138,18 +458,91 @@ func ConnectToPeerRequest(token uint32, username string, kind string) []byte {
 	return src.ConnectToPeerRequest(token, username, kind)
 }
 
+// EnableRoomInvitations says whether other users may add this account to a private room.
+func EnableRoomInvitations(enable bool) []byte { return src.EnableRoomInvitations(enable) }
+
+// FileOffset makes the offset the downloader sends.
+func FileOffset(offset uint64) []byte { return src.FileOffset(offset) }
+
+// FileTicket is what the uploader writes first on a file connection, after the first message between peers: the transfer's token as four
+// bytes with no length. FileOffset is what the downloader writes back: how many bytes of the file it already has, as eight bytes.
+func FileTicket(token uint32) []byte { return src.FileTicket(token) }
+
+// FolderContentsRequest asks a peer for the files of a folder, under a token of the caller's.
+func FolderContentsRequest(token uint32, folder string) []byte {
+	return src.FolderContentsRequest(token, folder)
+}
+
 // GetPeerAddress asks the server where a user is.
 func GetPeerAddress(username string) []byte { return src.GetPeerAddress(username) }
+
+// GetUserStats asks for a user's statistics.
+func GetUserStats(username string) []byte { return src.GetUserStats(username) }
+
+// GetUserStatus asks for a user's status.
+func GetUserStatus(username string) []byte { return src.GetUserStatus(username) }
+
+// GivePrivileges gives days of this account's privileges to a user.
+func GivePrivileges(username string, days uint32) []byte { return src.GivePrivileges(username, days) }
+
+func GlobalRecommendationsRequest() []byte { return src.GlobalRecommendationsRequest() }
 
 // HaveNoParent tells the server whether this client has no parent in the distributed network: while it has none, the server sends it
 // candidates for one.
 func HaveNoParent(none bool) []byte { return src.HaveNoParent(none) }
 
+// ItemRecommendationsRequest and ItemSimilarUsersRequest ask about one item.
+func ItemRecommendationsRequest(item string) []byte { return src.ItemRecommendationsRequest(item) }
+
+func ItemSimilarUsersRequest(item string) []byte { return src.ItemSimilarUsersRequest(item) }
+
+// JoinGlobalRoom and LeaveGlobalRoom start and stop the feed of every line said in a public room.
+func JoinGlobalRoom() []byte { return src.JoinGlobalRoom() }
+
+// JoinRoom joins a room, and makes it, as a private one when private is set, if it does not exist.
+func JoinRoom(room string, private bool) []byte { return src.JoinRoom(room, private) }
+
+func LeaveGlobalRoom() []byte { return src.LeaveGlobalRoom() }
+
+// LeaveRoom leaves a room.
+func LeaveRoom(room string) []byte { return src.LeaveRoom(room) }
+
 // Login is the first message to the server: the account, the version and a sum of the account that the server checks.
 func Login(username string, password string) []byte { return src.Login(username, password) }
 
+// MessageAcked tells the server a private message arrived, by its id: without it, the server sends the message again.
+func MessageAcked(id uint32) []byte { return src.MessageAcked(id) }
+
+// MessageUser sends a private message.
+func MessageUser(username string, text string) []byte { return src.MessageUser(username, text) }
+
+// MessageUsers sends one private message to several users.
+func MessageUsers(usernames []string, text string) []byte { return src.MessageUsers(usernames, text) }
+
 // Pack puts the length in front of a message.
 func Pack(payload []byte) []byte { return src.Pack(payload) }
+
+// ParseAddRoomMember and the three after it read what the server says of a private room's members and operators.
+func ParseAddRoomMember(payload []byte) (RoomUserEvent, error) {
+	return src.ParseAddRoomMember(payload)
+}
+
+func ParseAddRoomOperator(payload []byte) (RoomUserEvent, error) {
+	return src.ParseAddRoomOperator(payload)
+}
+
+// ParseAdminMessage reads a message from the server's admins, from a message without its length.
+func ParseAdminMessage(payload []byte) (string, error) { return src.ParseAdminMessage(payload) }
+
+// ParseBranch reads a BranchLevel or a BranchRoot from a distributed message without its length, and says which it was: 'l', 'r', or 0 when
+// the message is neither.
+func ParseBranch(payload []byte) (b Branch, kind byte, err error) { return src.ParseBranch(payload) }
+
+// ParseCantCreateRoom reads the room the server refused to make, from a message without its length.
+func ParseCantCreateRoom(payload []byte) (string, error) { return src.ParseCantCreateRoom(payload) }
+
+// ParseCheckPrivileges reads the seconds of privilege left, from a message without its length.
+func ParseCheckPrivileges(payload []byte) (uint32, error) { return src.ParseCheckPrivileges(payload) }
 
 // ParseConnectToPeer reads it from a message without its length.
 func ParseConnectToPeer(payload []byte) (ConnectToPeer, error) {
@@ -162,10 +555,34 @@ func ParseDistributedSearch(payload []byte) (s IncomingSearch, isSearch bool, er
 	return src.ParseDistributedSearch(payload)
 }
 
+// ParseEmbedded reads the server's message to a branch root and gives the distributed message inside it, which starts with its one-byte
+// code. A root answers it as a search that came from a parent, and passes it on to its children as it is.
+func ParseEmbedded(payload []byte) ([]byte, error) { return src.ParseEmbedded(payload) }
+
 // ParseExcludedSearchPhrases reads the phrases the server does not take in a search, from a message without its length. A client that sends
 // one is wasting a search the server drops.
 func ParseExcludedSearchPhrases(payload []byte) ([]string, error) {
 	return src.ParseExcludedSearchPhrases(payload)
+}
+
+func ParseFileOffset(b []byte) (uint64, error) { return src.ParseFileOffset(b) }
+
+// ParseFileTicket and ParseFileOffset read the four and the eight bytes.
+func ParseFileTicket(b []byte) (uint32, error) { return src.ParseFileTicket(b) }
+
+// ParseFolderContents reads the answer from a message without its length.
+func ParseFolderContents(payload []byte) (FolderContents, error) {
+	return src.ParseFolderContents(payload)
+}
+
+// ParseFolderContentsRequest reads the request from a message without its length.
+func ParseFolderContentsRequest(payload []byte) (token uint32, folder string, err error) {
+	return src.ParseFolderContentsRequest(payload)
+}
+
+// ParseGlobalRoomMessage reads a line of the global room's feed, from a message without its length.
+func ParseGlobalRoomMessage(payload []byte) (RoomMessage, error) {
+	return src.ParseGlobalRoomMessage(payload)
 }
 
 // ParseIncomingSearch reads it from a message without its length.
@@ -176,10 +593,31 @@ func ParseIncomingSearch(payload []byte) (IncomingSearch, error) {
 // ParseInit reads the first message on a connection from a message without its length.
 func ParseInit(payload []byte) (Init, error) { return src.ParseInit(payload) }
 
+// ParseItemRecommendations reads it from a message without its length.
+func ParseItemRecommendations(payload []byte) (ItemRecommendations, error) {
+	return src.ParseItemRecommendations(payload)
+}
+
+// ParseItemSimilarUsers reads the answer to ItemSimilarUsersRequest from a message without its length.
+func ParseItemSimilarUsers(payload []byte) (ItemUsers, error) {
+	return src.ParseItemSimilarUsers(payload)
+}
+
+// ParseJoinRoom reads the answer to JoinRoom from a message without its length.
+func ParseJoinRoom(payload []byte) (RoomState, error) { return src.ParseJoinRoom(payload) }
+
+// ParseLeaveRoom reads the room the server says this client left, from a message without its length.
+func ParseLeaveRoom(payload []byte) (string, error) { return src.ParseLeaveRoom(payload) }
+
 // ParseLoginResponse reads the answer from a message without its length.
 func ParseLoginResponse(payload []byte) (LoginResponse, error) {
 	return src.ParseLoginResponse(payload)
 }
+
+// ParseParentMinSpeed and ParseParentSpeedRatio read the server's rule for who may take children in the distributed network.
+func ParseParentMinSpeed(payload []byte) (uint32, error) { return src.ParseParentMinSpeed(payload) }
+
+func ParseParentSpeedRatio(payload []byte) (uint32, error) { return src.ParseParentSpeedRatio(payload) }
 
 // ParsePeerAddress reads the answer from a message without its length.
 func ParsePeerAddress(payload []byte) (PeerAddress, error) { return src.ParsePeerAddress(payload) }
@@ -189,13 +627,135 @@ func ParsePeerInit(payload []byte) (username string, kind string, err error) {
 	return src.ParsePeerInit(payload)
 }
 
+func ParsePlaceInQueueRequest(payload []byte) (string, error) {
+	return src.ParsePlaceInQueueRequest(payload)
+}
+
+// ParsePlaceInQueueResponse reads it from a message without its length.
+func ParsePlaceInQueueResponse(payload []byte) (QueuePlace, error) {
+	return src.ParsePlaceInQueueResponse(payload)
+}
+
 // ParsePossibleParents reads the server's list of parents from a message without its length.
 func ParsePossibleParents(payload []byte) ([]Parent, error) { return src.ParsePossibleParents(payload) }
+
+// ParsePrivateMessage reads it from a message without its length.
+func ParsePrivateMessage(payload []byte) (PrivateMessage, error) {
+	return src.ParsePrivateMessage(payload)
+}
+
+// ParsePrivilegedUsers reads the list from a message without its length.
+func ParsePrivilegedUsers(payload []byte) ([]string, error) { return src.ParsePrivilegedUsers(payload) }
+
+// ParseQueueUpload, ParsePlaceInQueueRequest and ParseUploadFailed read a message that holds one file path.
+func ParseQueueUpload(payload []byte) (string, error) { return src.ParseQueueUpload(payload) }
+
+// ParseRecommendations reads the answer to RecommendationsRequest or GlobalRecommendationsRequest from a message without its length.
+func ParseRecommendations(payload []byte) (Recommendations, error) {
+	return src.ParseRecommendations(payload)
+}
+
+func ParseRemoveRoomMember(payload []byte) (RoomUserEvent, error) {
+	return src.ParseRemoveRoomMember(payload)
+}
+
+func ParseRemoveRoomOperator(payload []byte) (RoomUserEvent, error) {
+	return src.ParseRemoveRoomOperator(payload)
+}
+
+// ParseRoomList reads the list from a message without its length.
+func ParseRoomList(payload []byte) (RoomList, error) { return src.ParseRoomList(payload) }
+
+// ParseRoomMembers reads the members of a private room, owner left out, from a message without its length.
+func ParseRoomMembers(payload []byte) (RoomPeople, error) { return src.ParseRoomMembers(payload) }
+
+// ParseRoomMembershipGranted and the three after it read the room this account was added to or removed from, as a member or an operator.
+func ParseRoomMembershipGranted(payload []byte) (string, error) {
+	return src.ParseRoomMembershipGranted(payload)
+}
+
+func ParseRoomMembershipRevoked(payload []byte) (string, error) {
+	return src.ParseRoomMembershipRevoked(payload)
+}
+
+// ParseRoomOperators reads the operators of a private room, from a message without its length.
+func ParseRoomOperators(payload []byte) (RoomPeople, error) { return src.ParseRoomOperators(payload) }
+
+func ParseRoomOperatorshipGranted(payload []byte) (string, error) {
+	return src.ParseRoomOperatorshipGranted(payload)
+}
+
+func ParseRoomOperatorshipRevoked(payload []byte) (string, error) {
+	return src.ParseRoomOperatorshipRevoked(payload)
+}
+
+// ParseRoomTickerAdded reads a ticker set in a room, from a message without its length.
+func ParseRoomTickerAdded(payload []byte) (RoomTicker, error) {
+	return src.ParseRoomTickerAdded(payload)
+}
+
+// ParseRoomTickerRemoved reads a ticker taken down in a room, from a message without its length.
+func ParseRoomTickerRemoved(payload []byte) (RoomTicker, error) {
+	return src.ParseRoomTickerRemoved(payload)
+}
+
+// ParseRoomTickers reads them from a message without its length.
+func ParseRoomTickers(payload []byte) (RoomTickers, error) { return src.ParseRoomTickers(payload) }
+
+// ParseSayChatroom reads a line said in a room, from a message without its length.
+func ParseSayChatroom(payload []byte) (RoomMessage, error) { return src.ParseSayChatroom(payload) }
 
 // ParseSearchResponse reads an answer from a message without its length.
 func ParseSearchResponse(payload []byte) (SearchResponse, error) {
 	return src.ParseSearchResponse(payload)
 }
+
+// ParseSharedFileList reads the answer from a message without its length. The private folders are optional, as the protocol has them.
+func ParseSharedFileList(payload []byte) (SharedFileList, error) {
+	return src.ParseSharedFileList(payload)
+}
+
+// ParseSimilarUsers reads the answer to SimilarUsersRequest from a message without its length.
+func ParseSimilarUsers(payload []byte) ([]RatedUser, error) { return src.ParseSimilarUsers(payload) }
+
+// ParseTransferRequest reads it from a message without its length.
+func ParseTransferRequest(payload []byte) (TransferRequest, error) {
+	return src.ParseTransferRequest(payload)
+}
+
+// ParseTransferResponse reads it from a message without its length.
+func ParseTransferResponse(payload []byte) (TransferResponse, error) {
+	return src.ParseTransferResponse(payload)
+}
+
+// ParseUploadDenied reads it from a message without its length.
+func ParseUploadDenied(payload []byte) (Denied, error) { return src.ParseUploadDenied(payload) }
+
+func ParseUploadFailed(payload []byte) (string, error) { return src.ParseUploadFailed(payload) }
+
+// ParseUserInfo reads the answer from a message without its length. The permission is optional, as the protocol has it.
+func ParseUserInfo(payload []byte) (UserInfo, error) { return src.ParseUserInfo(payload) }
+
+// ParseUserInterests reads it from a message without its length.
+func ParseUserInterests(payload []byte) (Interests, error) { return src.ParseUserInterests(payload) }
+
+// ParseUserJoinedRoom reads it from a message without its length.
+func ParseUserJoinedRoom(payload []byte) (UserJoined, error) { return src.ParseUserJoinedRoom(payload) }
+
+// ParseUserLeftRoom reads a user who left a room, from a message without its length.
+func ParseUserLeftRoom(payload []byte) (RoomUserEvent, error) { return src.ParseUserLeftRoom(payload) }
+
+// ParseUserStats reads it from a message without its length.
+func ParseUserStats(payload []byte) (UserStats, error) { return src.ParseUserStats(payload) }
+
+// ParseUserStatus reads it from a message without its length.
+func ParseUserStatus(payload []byte) (UserStatus, error) { return src.ParseUserStatus(payload) }
+
+// ParseWatchUser reads the answer from a message without its length.
+func ParseWatchUser(payload []byte) (Watched, error) { return src.ParseWatchUser(payload) }
+
+// ParseWishlistInterval reads the seconds the server asks between two wishlist searches, from a message without its length.
+func ParseWishlistInterval(payload []byte) (uint32, error) { return src.ParseWishlistInterval(payload) }
 
 // PeerInit is the first message on a connection a client opened to a peer: who it is, and what the connection is for ("P" for messages, "F" for
 // a file, "D" for the distributed network).
@@ -205,20 +765,105 @@ func PeerInit(own string, kind string) []byte { return src.PeerInit(own, kind) }
 // server gave.
 func PierceFirewall(token uint32) []byte { return src.PierceFirewall(token) }
 
+// PlaceInQueueRequest asks where a file is in a peer's queue.
+func PlaceInQueueRequest(path string) []byte { return src.PlaceInQueueRequest(path) }
+
+// PlaceInQueueResponse says where a file is in this client's queue.
+func PlaceInQueueResponse(path string, place uint32) []byte {
+	return src.PlaceInQueueResponse(path, place)
+}
+
+// PrivilegedUsersRequest asks for the users who have privileges.
+func PrivilegedUsersRequest() []byte { return src.PrivilegedUsersRequest() }
+
+// QueueUpload asks a peer to upload a file to this client, when it has a slot.
+func QueueUpload(path string) []byte { return src.QueueUpload(path) }
+
 // ReadFrame reads one message from a stream and gives it without its length. A length past MaxFrame is refused before anything is read, and the
 // body is held only as far as it has arrived. A message cut short is ErrShort; any other error of the stream is returned as it is.
 func ReadFrame(r io.Reader) ([]byte, error) { return src.ReadFrame(r) }
 
+// RecommendationsRequest, GlobalRecommendationsRequest and SimilarUsersRequest take no field.
+func RecommendationsRequest() []byte { return src.RecommendationsRequest() }
+
+func RemoveRoomMember(room string, username string) []byte {
+	return src.RemoveRoomMember(room, username)
+}
+
+func RemoveRoomOperator(room string, username string) []byte {
+	return src.RemoveRoomOperator(room, username)
+}
+
+func RemoveThingIHate(item string) []byte { return src.RemoveThingIHate(item) }
+
+func RemoveThingILike(item string) []byte { return src.RemoveThingILike(item) }
+
+// RoomListRequest asks for the list of rooms.
+func RoomListRequest() []byte { return src.RoomListRequest() }
+
+// RoomSearch sends a search of the files of the users of a room.
+func RoomSearch(room string, token uint32, query string) []byte {
+	return src.RoomSearch(room, token, query)
+}
+
+// SayChatroom says a line in a room.
+func SayChatroom(room string, text string) []byte { return src.SayChatroom(room, text) }
+
 // Search is a search the client sends to the server.
 func Search(token uint32, query string) []byte { return src.Search(token, query) }
+
+// SendUploadSpeed tells the server the speed of an upload that ended, in bytes a second.
+func SendUploadSpeed(speed uint32) []byte { return src.SendUploadSpeed(speed) }
+
+// ServerPing is the message that keeps the server connection in use. The server no longer answers it.
+func ServerPing() []byte { return src.ServerPing() }
 
 // SetListenPort tells the server which port this client listens on for peers.
 func SetListenPort(port uint32) []byte { return src.SetListenPort(port) }
 
+// SetRoomTicker sets this client's ticker in a room. An empty text takes it down.
+func SetRoomTicker(room string, text string) []byte { return src.SetRoomTicker(room, text) }
+
 // SetStatus tells the server the user's status.
 func SetStatus(status uint32) []byte { return src.SetStatus(status) }
+
+// ShareFileListRequest asks a peer for its list of shared files.
+func ShareFileListRequest() []byte { return src.ShareFileListRequest() }
 
 // SharedFoldersFiles tells the server how many folders and files this client shares.
 func SharedFoldersFiles(folders uint32, files uint32) []byte {
 	return src.SharedFoldersFiles(folders, files)
 }
+
+func SimilarUsersRequest() []byte { return src.SimilarUsersRequest() }
+
+// TransferReply makes an answer: allowed, or refused with a reason.
+func TransferReply(token uint32, allowed bool, reason string) []byte {
+	return src.TransferReply(token, allowed, reason)
+}
+
+// UnwatchUser stops what WatchUser asked for.
+func UnwatchUser(username string) []byte { return src.UnwatchUser(username) }
+
+// UploadDenied tells a peer its request to upload a file is refused, with a reason.
+func UploadDenied(path string, reason string) []byte { return src.UploadDenied(path, reason) }
+
+// UploadFailed tells a peer that an upload to it failed.
+func UploadFailed(path string) []byte { return src.UploadFailed(path) }
+
+// UserInfoRequest asks a peer for its info.
+func UserInfoRequest() []byte { return src.UserInfoRequest() }
+
+// UserInterestsRequest asks for what a user likes and hates.
+func UserInterestsRequest(username string) []byte { return src.UserInterestsRequest(username) }
+
+// UserSearch sends a search of one user's files.
+func UserSearch(username string, token uint32, query string) []byte {
+	return src.UserSearch(username, token, query)
+}
+
+// WatchUser asks the server to tell this client each change of a user's status.
+func WatchUser(username string) []byte { return src.WatchUser(username) }
+
+// WishlistSearch sends one search of a wishlist.
+func WishlistSearch(token uint32, query string) []byte { return src.WishlistSearch(token, query) }

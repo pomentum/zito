@@ -301,3 +301,72 @@ func ParseExcludedSearchPhrases(payload []byte) ([]string, error) {
 	}
 	return out, nil
 }
+
+// The other codes of the distributed network, one byte each, and the server's two messages about it.
+const (
+	CodeDistributedPing       = 0
+	CodeDistributedBranchLvl  = 4
+	CodeDistributedBranchRoot = 5
+	CodeDistributedChildDepth = 7
+	CodeEmbeddedMessage       = 93  // the server's message to a branch root: a distributed message inside
+	CodeResetDistributed      = 130 // the server's order to drop the parent and every child
+)
+
+// BranchLevel is the first message to a child: the sender's level in the tree, 0 for a root. The child's own level is one more.
+func BranchLevel(level uint32) []byte {
+	var w writer
+	w.u8(CodeDistributedBranchLvl)
+	w.u32(level)
+	return Pack(w.Bytes())
+}
+
+// BranchRoot names the root of the sender's branch. It follows BranchLevel when the level is not 0.
+func BranchRoot(root string) []byte {
+	var w writer
+	w.u8(CodeDistributedBranchRoot)
+	w.str(root)
+	return Pack(w.Bytes())
+}
+
+// Branch is what a parent says of its place in the tree.
+type Branch struct {
+	Level uint32 // for BranchLevel
+	Root  string // for BranchRoot
+}
+
+// ParseBranch reads a BranchLevel or a BranchRoot from a distributed message without its length, and says which it was: 'l', 'r', or 0 when
+// the message is neither.
+func ParseBranch(payload []byte) (b Branch, kind byte, err error) {
+	if len(payload) < 1 {
+		return Branch{}, 0, ErrShort
+	}
+	r := &reader{r: bytes.NewReader(payload[1:])}
+	switch payload[0] {
+	case CodeDistributedBranchLvl:
+		b.Level = r.u32()
+		kind = 'l'
+	case CodeDistributedBranchRoot:
+		b.Root = r.str()
+		kind = 'r'
+	default:
+		return Branch{}, 0, nil
+	}
+	if r.err != nil {
+		return Branch{}, 0, r.err
+	}
+	return b, kind, nil
+}
+
+// ParseEmbedded reads the server's message to a branch root and gives the distributed message inside it, which starts with its one-byte
+// code. A root answers it as a search that came from a parent, and passes it on to its children as it is.
+func ParseEmbedded(payload []byte) ([]byte, error) {
+	if code, err := Code(payload); err != nil {
+		return nil, err
+	} else if code != CodeEmbeddedMessage {
+		return nil, codeError(CodeEmbeddedMessage, code)
+	}
+	if len(payload) < 5 {
+		return nil, ErrShort
+	}
+	return payload[4:], nil
+}

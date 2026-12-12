@@ -15,9 +15,11 @@
 // Searches keeps what a search found and runs the same words once, and Query writes words as the network reads them. A program that
 // searches for a person uses them, and the numbers they take are chosen by the program.
 //
+// Keep opens a session again when one ends, after a growing wait. A session pings the server on its own.
+//
 // A client with a Sharing answers the searches of others from its index, and one without says it shares nothing. The client opens a port
-// for peers only when Config.Listen is set, and a client that only searches needs none. It does not send a file yet: a peer that asks for
-// one gets nothing.
+// for peers only when Config.Listen is set, and a client that only searches needs none. A client with a Sharing also gives the files of its
+// index to the peers that ask, a few at a time (Sharing.UploadSlots), and no other file; Session.Download fetches a file from a user.
 package zito
 
 //go:generate go run ./src/internal/forwards

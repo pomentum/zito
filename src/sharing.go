@@ -21,6 +21,17 @@ type Sharing struct {
 	Limit, PerMinute int
 	Now              func() time.Time
 
+	// UploadSlots is how many files are sent at once, 2 when 0. UploadRate is the most bytes a second one upload sends, with no cap when 0.
+	UploadSlots int
+	UploadRate  int
+	// Children is the most clients this one takes as its children in the distributed network, none when 0. The server's rule caps it when
+	// UploadSpeed, this client's upload speed in bytes a second, is given: speed / ((ratio / 10) * 1024). A client with children needs Config.Listen.
+	Children    int
+	UploadSpeed int
+	// Description and Picture are what a peer sees when it asks for this user's info. Picture is at most proto.MaxPicture bytes.
+	Description string
+	Picture     []byte
+
 	mu   sync.Mutex
 	sent []time.Time
 	seen map[string]time.Time
@@ -107,17 +118,7 @@ func (s *Sharing) Answer(own string, req proto.IncomingSearch) (proto.SearchResp
 
 	out := proto.SearchResponse{Username: own, Token: req.Token, FreeSlot: true, Files: make([]proto.File, 0, len(files))}
 	for _, f := range files {
-		pf := proto.File{Name: f.Name, Size: f.Size, Extension: f.Extension}
-		add := func(code, v uint32) {
-			if v > 0 {
-				pf.Attributes = append(pf.Attributes, proto.Attribute{Code: code, Value: v})
-			}
-		}
-		add(proto.AttrBitRate, f.BitRate)
-		add(proto.AttrLength, f.Length)
-		add(proto.AttrSampleRate, f.SampleRate)
-		add(proto.AttrBitDepth, f.BitDepth)
-		out.Files = append(out.Files, pf)
+		out.Files = append(out.Files, wireFile(f))
 	}
 	return out, true
 }
@@ -148,4 +149,35 @@ func plainName(name string) bool {
 		}
 	}
 	return true
+}
+
+// wireFile makes the protocol's file of a shared one, with the attributes it has.
+func wireFile(f share.File) proto.File {
+	pf := proto.File{Name: f.Name, Size: f.Size, Extension: f.Extension}
+	add := func(code, v uint32) {
+		if v > 0 {
+			pf.Attributes = append(pf.Attributes, proto.Attribute{Code: code, Value: v})
+		}
+	}
+	add(proto.AttrBitRate, f.BitRate)
+	add(proto.AttrLength, f.Length)
+	add(proto.AttrSampleRate, f.SampleRate)
+	add(proto.AttrBitDepth, f.BitDepth)
+	return pf
+}
+
+func wireDir(d share.Directory) proto.Directory {
+	out := proto.Directory{Path: d.Path}
+	for _, f := range d.Files {
+		out.Files = append(out.Files, wireFile(f))
+	}
+	return out
+}
+
+// slots is how many uploads run at once.
+func (s *Sharing) slots() int {
+	if s == nil || s.UploadSlots <= 0 {
+		return 2
+	}
+	return s.UploadSlots
 }

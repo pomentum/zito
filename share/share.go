@@ -6,6 +6,9 @@ import (
 	src "github.com/pomentum/zito/src/share"
 )
 
+// Directory is a shared folder, as a peer that browses sees it: its virtual path, and the files in it, each named by its name in the folder.
+type Directory = src.Directory
+
 // Entry is one file to share. Folder is the name the person gave the folder, Rel the place of the file under it, with `/` or `\`, and Path
 // where the file is on this machine. Path is held and never shown.
 type Entry = src.Entry
