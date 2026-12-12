@@ -1,5 +1,9 @@
 # zito
 
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![reference](https://pkg.go.dev/badge/github.com/pomentum/zito.svg)](https://pkg.go.dev/github.com/pomentum/zito)
+[![website](https://img.shields.io/badge/website-www.pomentum.dev-blue)](https://pomentum.dev)
+
 > **zito** */ziˈto/* — from Greek **ζητώ** (*zitó*): *to seek, search for, request.*
 
 **zito is a Go library for the Soulseek network.** Your program imports it to log in, search, share files, browse other users and
