@@ -1,0 +1,94 @@
+# The release of zito (ADR-0007): pushing a tag vMAJOR.MINOR.PATCH makes the GitHub release, with the notes of the changelog, the SBOM,
+# the CBOM and the coverage report of the tagged commit. The tag is the owner's act and needs their approval (docs/guide/git.md); this workflow
+# only follows it. A library is released by its tag alone (the module proxy serves it), so nothing is built or uploaded elsewhere.
+# The runners and the actions are pinned (an action by its commit, the release named beside it); move them on purpose.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+# nothing at the top: the one job asks for what it needs
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to make the release
+      checks: read # to read that the checks of the commit passed
+    env:
+      CGO_ENABLED: "0"
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
+      REPO: ${{ github.repository }}
+    steps:
+      # the whole history, to tell that the tagged commit is on main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.27.1"
+
+      # the tag names a version, and the tagged commit is on main
+      - name: The tag
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "the tag $TAG is not vMAJOR.MINOR.PATCH"; exit 1 ;;
+          esac
+          version="${TAG#v}"
+          if ! node -e 'const p = process.argv[1].split("."); process.exit(p.length === 3 && p.every((x) => x !== "" && [...x].every((c) => c >= "0" && c <= "9")) ? 0 : 1)' "$version"; then
+            echo "the tag $TAG is not vMAJOR.MINOR.PATCH"; exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "the tagged commit is not on main"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # the checks of the commit that the tag names have passed: the check job of ci.yml and the vulnerabilities job of assurance.yml
+      - name: The checks of the commit
+        run: |
+          runs=$(gh api "repos/$REPO/commits/$SHA/check-runs" --paginate --jq '.check_runs[] | "\(.name) \(.conclusion)"')
+          printf '%s\n' "$runs"
+          for job in check vulnerabilities; do
+            if ! printf '%s\n' "$runs" | grep -q "^$job success$"; then
+              echo "the job $job has not succeeded on $SHA: wait for it, then push the tag again"; exit 1
+            fi
+          done
+
+      - name: The notes
+        run: node tools/release-notes.mjs --version "$VERSION" --out notes.md
+
+      # the tests, with the coverage of the code packages
+      - name: Tests, with coverage
+        run: |
+          mkdir -p release
+          go test -count=1 -coverpkg=github.com/pomentum/zito/src,github.com/pomentum/zito/src/proto,github.com/pomentum/zito/src/share -coverprofile=release/cover.out ./...
+          go tool cover -html=release/cover.out -o "release/zito-$VERSION.coverage.html"
+          rm release/cover.out
+
+      - name: SBOM and CBOM
+        run: |
+          node tools/sbom.mjs --version "$VERSION" --out "release/zito-$VERSION.sbom.cdx.json"
+          node tools/cbom.mjs --version "$VERSION" --out "release/zito-$VERSION.cbom.cdx.json"
+          node -e '
+            const fs = require("node:fs");
+            for (const f of fs.readdirSync("release").filter((n) => n.endsWith(".cdx.json"))) {
+              const b = JSON.parse(fs.readFileSync("release/" + f, "utf8"));
+              if (b.bomFormat !== "CycloneDX" || b.specVersion !== "1.6" || !(b.components && b.components.length)) {
+                console.error(f + " is not a CycloneDX 1.6 file with components"); process.exit(1);
+              }
+            }'
+
+      - name: The release
+        run: |
+          gh release create "$TAG" --verify-tag --title "zito $VERSION" --notes-file notes.md release/*
