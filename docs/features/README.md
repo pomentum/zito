@@ -18,6 +18,6 @@ in its row, and the feature's follows from the rows: `index --write` sets it. A 
 
 | Feature | Area | Status | Built | Open defects | Decided by |
 |---|---|---|---|---|---|
-| [FEAT-0001](FEAT-0001.md) Soulseek client library | Client | Partly | 22/37 | [BUG-0001](../bugs/BUG-0001.md), [BUG-0002](../bugs/BUG-0002.md) | [ADR-0001](../adrs/ADR-0001.md), [ADR-0002](../adrs/ADR-0002.md), [ADR-0003](../adrs/ADR-0003.md), [ADR-0004](../adrs/ADR-0004.md), [ADR-0005](../adrs/ADR-0005.md) |
+| [FEAT-0001](FEAT-0001.md) Soulseek client library | Client | Partly | 22/37 |  | [ADR-0001](../adrs/ADR-0001.md), [ADR-0002](../adrs/ADR-0002.md), [ADR-0003](../adrs/ADR-0003.md), [ADR-0004](../adrs/ADR-0004.md), [ADR-0005](../adrs/ADR-0005.md) |
 
 <!-- records:feat:end -->
