@@ -3,6 +3,7 @@ package zito_test
 import (
 	"bytes"
 	"compress/zlib"
+	"crypto/md5"
 	"encoding/binary"
 	"encoding/hex"
 	"io"
@@ -14,39 +15,39 @@ import (
 	"github.com/pomentum/zito/proto"
 )
 
-// ADR-0003. The bytes below, for the 11 messages a client writes, were written by the Go library soul v1.1.0 (a library for the protocol that
-// zito does not use) on 2026-12-11, for the same arguments, and are kept here as they were: the new code writes the same bytes. The answer to
-// a search was read with soul's reader at that time, and is checked here by its layout.
+// ADR-0003. The expected bytes below are built here, field by field, from the layout the protocol gives each message: a length of four
+// bytes, a code (one byte for the first message between peers, four for the others), then the fields (a number is four bytes, a string is
+// a length of four bytes and then its bytes). They share no code with the writers of `proto`.
 
-func fromHex(s string) []byte {
-	b, err := hex.DecodeString(s)
-	if err != nil {
-		panic(err)
-	}
-	return b
+func le(v uint32) []byte       { b := make([]byte, 4); binary.LittleEndian.PutUint32(b, v); return b }
+func protoStr(s string) []byte { return append(le(uint32(len(s))), s...) }
+func protoPack(parts ...[]byte) []byte {
+	p := bytes.Join(parts, nil)
+	return append(le(uint32(len(p))), p...)
 }
 
 // FEAT-0001 R1.
-func TestWhatZitoWritesIsWhatTheLibraryItReplacedWrote(t *testing.T) {
+func TestWhatZitoWritesHasTheBytesTheProtocolGives(t *testing.T) {
+	sum := md5.Sum([]byte("acme-me" + "pw"))
 	for _, c := range []struct {
 		name string
 		got  []byte
-		want string
+		want []byte
 	}{
-		{"login", proto.Login("acme-me", "pw"), "41000000010000000700000061636d652d6d65020000007077a000000020000000343361613730663437336665343034313364386137633239653136383233653401000000"},
-		{"listen port", proto.SetListenPort(2234), "0800000002000000ba080000"},
-		{"status", proto.SetStatus(proto.StatusOnline), "080000001c00000002000000"},
-		{"shared", proto.SharedFoldersFiles(2, 3), "0c000000230000000200000003000000"},
-		{"no parent", proto.HaveNoParent(true), "050000004700000001"},
-		{"accept children", proto.AcceptChildren(false), "050000006400000000"},
-		{"connect to peer", proto.ConnectToPeerRequest(9, "u", "P"), "12000000120000000900000001000000750100000050"},
-		{"pierce firewall", proto.PierceFirewall(4242), "050000000092100000"},
-		{"peer init", proto.PeerInit("acme-user", "P"), "17000000010900000061636d652d75736572010000005000000000"},
-		{"peer address", proto.GetPeerAddress("acme-user"), "11000000030000000900000061636d652d75736572"},
-		{"search", proto.Search(4242, "acme demo -dub"), "1a0000001a000000921000000e00000061636d652064656d6f202d647562"},
+		{"login", proto.Login("acme-me", "pw"), protoPack(le(1), protoStr("acme-me"), protoStr("pw"), le(160), protoStr(hex.EncodeToString(sum[:])), le(1))},
+		{"listen port", proto.SetListenPort(2234), protoPack(le(2), le(2234))},
+		{"status", proto.SetStatus(proto.StatusOnline), protoPack(le(28), le(2))},
+		{"shared", proto.SharedFoldersFiles(2, 3), protoPack(le(35), le(2), le(3))},
+		{"no parent", proto.HaveNoParent(true), protoPack(le(71), []byte{1})},
+		{"accept children", proto.AcceptChildren(false), protoPack(le(100), []byte{0})},
+		{"connect to peer", proto.ConnectToPeerRequest(9, "u", "P"), protoPack(le(18), le(9), protoStr("u"), protoStr("P"))},
+		{"pierce firewall", proto.PierceFirewall(4242), protoPack([]byte{0}, le(4242))},
+		{"peer init", proto.PeerInit("acme-user", "P"), protoPack([]byte{1}, protoStr("acme-user"), protoStr("P"), le(0))},
+		{"peer address", proto.GetPeerAddress("acme-user"), protoPack(le(3), protoStr("acme-user"))},
+		{"search", proto.Search(4242, "acme demo -dub"), protoPack(le(26), le(4242), protoStr("acme demo -dub"))},
 	} {
-		if want := fromHex(c.want); !bytes.Equal(c.got, want) {
-			t.Errorf("%s: %x != %x", c.name, c.got, want)
+		if !bytes.Equal(c.got, c.want) {
+			t.Errorf("%s: %x != %x", c.name, c.got, c.want)
 		}
 	}
 }
@@ -57,13 +58,6 @@ func frameOf(b []byte) []byte {
 		panic(err)
 	}
 	return f
-}
-
-func le(v uint32) []byte       { b := make([]byte, 4); binary.LittleEndian.PutUint32(b, v); return b }
-func protoStr(s string) []byte { return append(le(uint32(len(s))), s...) }
-func protoPack(parts ...[]byte) []byte {
-	p := bytes.Join(parts, nil)
-	return append(le(uint32(len(p))), p...)
 }
 
 // FEAT-0001 R1.

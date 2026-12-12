@@ -141,7 +141,7 @@ async function main() {
     if (!env[key]) env[key] = await ask(label, hidden);
     return env[key];
   };
-  console.log("Close every other client of these accounts first (Nicotine+, SoulseekQt, aulax): the server keeps one login for each.");
+  console.log("Close every other Soulseek client that uses these accounts first: the server keeps one login for each.");
   await get("ZITO_TEST_SOULSEEK_USER", "first account", false);
   await get("ZITO_TEST_SOULSEEK_PASSWORD", "first password", true);
   let only = o.only;

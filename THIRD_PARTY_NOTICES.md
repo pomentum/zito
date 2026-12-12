@@ -21,4 +21,3 @@ project page on the date the row was written.
 | Software | Licence | Status | Notes |
 |---|---|---|---|
 | (no third-party code) | | | zito imports only the Go standard library |
-| Bytes of messages written by soul v1.1.0 (github.com/bh90210/soul) | Unlicense | Data in `tests/proto_test.go` | The test compares what zito writes with bytes a library for the protocol wrote on 2026-12-11. No code of soul is in the tree |

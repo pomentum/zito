@@ -229,7 +229,7 @@ func (n *natpmp) remove(ctx context.Context) {
 	_, _ = n.exchange(ctx, n.mapRequest(0, 0), 130, 16)
 }
 
-// ---- UPnP Internet Gateway Device [V-web, read 2026-12-12: syncthing lib/upnp for the search, the walk and the envelope]
+// ---- UPnP Internet Gateway Device [V-web, read 2026-12-12: the source of open-source UPnP clients, for the search, the walk and the envelope]
 
 type upnp struct {
 	ssdp    string
