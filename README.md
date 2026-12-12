@@ -8,8 +8,8 @@ A lightweight Go client library for the Soulseek peer-to-peer protocol.
 
 Early, and not yet proven against the real network in every part. What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
 
-- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, joining the distributed network under a parent (3096 searches reached a client in 90 seconds), finding, browsing and downloading a file between two accounts, and dialling the obfuscated port of peers (14 of 15 answered).
-- **Shown only against stand-ins on one machine:** joining and talking in rooms, private messages, taking children, keeping a session, port mapping by NAT-PMP and UPnP, and obfuscated connections that peers open to this client (off unless asked for).
+- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, joining the distributed network under a parent (3096 searches reached a client in 90 seconds), rooms, private messages, status changes, searches of a user and of a room, finding, browsing and downloading a file between two accounts, and dialling the obfuscated port of peers (14 of 15 answered).
+- **Shown only against stand-ins on one machine:** giving days of privileges, a wishlist search, taking children, keeping a session, port mapping by NAT-PMP and UPnP, and obfuscated connections that peers open to this client (off unless asked for).
 
 A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
 

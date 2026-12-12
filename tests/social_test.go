@@ -269,7 +269,7 @@ func TestInterestsAndRecommendationsAreAskedAndAnswered(t *testing.T) {
 	}
 }
 
-// FEAT-0001 R27.
+// FEAT-0001 R27 and R39.
 func TestPrivilegesAreCheckedListedAndGiven(t *testing.T) {
 	s, srv, c := open(t, nil, "")
 	ctx, cancel := context.WithTimeout(context.Background(), wait)
@@ -295,7 +295,7 @@ func TestPrivilegesAreCheckedListedAndGiven(t *testing.T) {
 	}
 }
 
-// FEAT-0001 R28.
+// FEAT-0001 R28 and R40.
 func TestASearchOfOneUserOfARoomAndOfAWishlistIsSentOnceWordedPlainly(t *testing.T) {
 	s, srv, c := open(t, nil, "127.0.0.1:0")
 	ctx, cancel := context.WithCancel(context.Background())
