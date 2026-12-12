@@ -81,7 +81,7 @@ flowchart LR
 | Read the server | Reads every message of the server and hands it to what waits for it: a request, a search, a connection to open, or the events |
 | Accept peers | Takes a connection a peer opened, reads what it is for (messages, a file, or a child) and hands it on |
 | Ping the server | Sends a ping each minute, and ends the session if the server cannot be written to |
-| Hold a parent | Joins the distributed network under a client the server proposed, answers what comes down, and drops a parent that is silent |
+| Hold a parent | Joins the distributed network under a client the server proposed, asks the server to have a candidate connect when it cannot be dialled, answers what comes down, drops a parent that is silent, and goes on with the rest of the list when a parent goes |
 | Map the port | Asks the router to forward the listen port, renews the lease at half of it, and removes the map at the end |
 
 The connections to peers are counted: a session holds at most 64 at once, and an answer to a search, a scan of the index for one, and a
@@ -150,7 +150,8 @@ is forwarded by `MapPort`. [ADR-0006](adrs/ADR-0006.md) says why, and what is no
 
 ### The distributed network
 
-A client that shares joins the network of searches as a leaf under a parent the server proposes. The session tells the server whether it
+A client that shares joins the network of searches as a leaf under a parent the server proposes. At login it tells the server that it has no
+parent, that it is the root of its own branch, and at level 0. The session tells the server whether it
 has a parent, answers the searches that come down, and, when `Sharing.Children` is set, takes children of its own: it tells each its
 branch level and root, and passes every search on to them unchanged. The number of children is held by the server's speed rule when the
 program says how fast it uploads. When the parent is lost the children are told this client is a root, and when the server orders a

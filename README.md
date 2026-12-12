@@ -8,7 +8,7 @@ A lightweight Go client library for the Soulseek peer-to-peer protocol.
 
 Early, and not yet proven against the real network in every part. What is built is in the [feature records](docs/features/README.md), what is next in the [priorities](docs/adrs/priorities.md).
 
-- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, joining the distributed network under a parent (3096 searches reached a client in 90 seconds), rooms, private messages, status changes, searches of a user and of a room, finding, browsing and downloading a file between two accounts, keeping a session open and logging in again after a cut or after the account logged in elsewhere, port mapping by UPnP on a real router, and dialling the obfuscated port of peers (14 of 15 answered).
+- **Shown on the real network:** logging in, the room list, user status and statistics, interests and recommendations, joining the distributed network under a parent (in one run 3096 searches reached a client in 90 seconds, but in other runs the server named no parent or none joined: see [BUG-0005](docs/bugs/BUG-0005.md)), rooms, private messages, status changes, searches of a user and of a room, finding, browsing and downloading a file between two accounts, keeping a session open and logging in again after a cut or after the account logged in elsewhere, port mapping by UPnP on a real router, and dialling the obfuscated port of peers (14 of 15 answered).
 - **Shown only against stand-ins on one machine:** giving days of privileges, a wishlist search, taking children, port mapping by NAT-PMP, and obfuscated connections that peers open to this client (off unless asked for).
 
 A client that shares gives the files of its index to any peer that asks, so share only files you are content to give away.
@@ -86,7 +86,7 @@ What the server tells the client without being asked (private messages, who join
 s.Message("someone", "hello")
 state, err := s.Join(ctx, "Some Room", false)
 list, err := s.Browse(ctx, "someone")                                  // what they share
-n, err := s.Download(ctx, "someone", `CratesHouseOne.flac`, w, 0)     // w is any io.Writer, 0 is where to start
+n, err := s.Download(ctx, "someone", `Crates\House\Acme - Demo One.flac`, w, 0)     // w is any io.Writer, 0 is where to start
 ```
 
 Runnable forms of these, and of `Keep` and of the options for children and port mapping, are in `example_test.go` and on pkg.go.dev.

@@ -65,9 +65,7 @@ CGO_ENABLED=0 go test ./...
 
 ### Tests and the network
 
-No test reaches a network outside this machine: each connects to a stand-in on this machine. The one test of the real network,
-`TestSharingOnTheRealSoulseekNetwork` in `tests/realnetwork_test.go`, runs only when `ZITO_TEST_SOULSEEK_USER`,
-`ZITO_TEST_SOULSEEK_PASSWORD` and `ZITO_TEST_SOULSEEK_SHARE=1` are set. It puts three tiny files of a folder it makes, under a name
+No test reaches a network outside this machine: each connects to a stand-in on this machine. The tests of the real network are the files `tests/realnetwork*_test.go`: sharing, two accounts, talk, keep, reach, wishlist and router. Each runs only when its own variables are set (`ZITO_TEST_SOULSEEK_USER`, `ZITO_TEST_SOULSEEK_PASSWORD` and one of `_SHARE`, `_TALK`, `_KEEP`, `_REACH`, `_WISHLIST`, and `ZITO_TEST_ROUTER=1` for the router, which needs no account), and `node tools/real-network.mjs` sets them. It builds the test program once, to `.dev/real-network/`, so that the Windows firewall asks only once. The sharing test, `TestSharingOnTheRealSoulseekNetwork` in `tests/realnetwork_test.go`, runs when `ZITO_TEST_SOULSEEK_SHARE=1` is set. It puts three tiny files of a folder it makes, under a name
 nobody else has, in front of the real network. With `ZITO_TEST_SOULSEEK_USER2` and `ZITO_TEST_SOULSEEK_PASSWORD2` it searches for them
 from a second account. A test never makes an account and never prints a password. A test against a stand-in that listens opens its port on
 `127.0.0.1`, so that Windows does not ask to allow it through its firewall. The real-network test must be reachable, so it listens on
